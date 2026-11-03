@@ -1,0 +1,86 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url= env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum StreamStatus {
+  LIVE
+  ENDED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+  UNDISCLOSED
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  username     String    @unique @db.VarChar(32)
+  passwordHash String
+  displayName  String    @db.VarChar(32)
+  bio          String    @default("") @db.VarChar(200)
+  avatarUrl    String?
+  role         Role      @default(USER)
+  coins        Int       @default(1000)
+  gender       Gender    @default(UNDISCLOSED)
+  birthYear    Int?
+  country      String    @default("OTHER") @db.VarChar(5)
+  bannedUntil  DateTime?
+  createdAt    DateTime  @default(now())
+  streams      Stream[]
+  messages     ChatMessage[]
+}
+
+model Stream {
+  id            Int            @id @default(autoincrement())
+  hostId        Int
+  host          User           @relation(fields: [hostId], references: [id])
+  title         String         @db.VarChar(100)
+  status        StreamStatus   @default(LIVE)
+  startedAt     DateTime       @default(now())
+  endedAt       DateTime?
+  peakViewers   Int            @default(0)
+  messages      ChatMessage[]
+  watchSessions WatchSession[]
+}
+
+model ChatMessage {
+  id        Int      @id @default(autoincrement())
+  streamId  Int
+  stream    Stream   @relation(fields: [streamId], references: [id])
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  text      String   @db.VarChar(200)
+  createdAt DateTime @default(now())
+
+  @@index([streamId, createdAt])
+}
+
+model WatchSession {
+  id       Int       @id @default(autoincrement())
+  streamId Int
+  stream   Stream    @relation(fields: [streamId], references: [id])
+  userId   Int?
+  identity String
+  joinedAt DateTime  @default(now())
+  leftAt   DateTime?
+
+  @@index([streamId])
+}
