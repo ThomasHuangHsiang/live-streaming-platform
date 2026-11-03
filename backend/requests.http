@@ -1,0 +1,19 @@
+@base = http://localhost:3000/api
+
+### 註冊
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "username": "thomas", "password": "123456", "displayName": "偉翔",
+  "gender": "MALE", "birthYear": 2003, "country": "TW" }
+
+### 登入
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "username": "thomas", "password": "123456" }
+
+### 我的資料（自動帶上一個請求拿到的 token）
+GET {{base}}/me
+Authorization: Bearer {{login.response.body.$.token}}
