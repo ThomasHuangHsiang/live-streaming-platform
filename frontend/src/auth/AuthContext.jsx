@@ -13,6 +13,8 @@ export function AuthProvider({ children }) {
     if (!getToken()) return setLoading(false);
     api("/me").then(setUser).catch(() => setToken(null)).finally(() => setLoading(false));
   }, []);
+  
+  
 
   async function login(username, password) {
     const data = await api("/auth/login", { method: "POST", body: { username, password } });
