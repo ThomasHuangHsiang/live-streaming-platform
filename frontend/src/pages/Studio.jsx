@@ -1,0 +1,1 @@
+export default function Studio() { return <h1>工作室</h1>; }
