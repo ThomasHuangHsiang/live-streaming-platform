@@ -1,0 +1,1 @@
+export default function Navbar() { return <nav>導覽列</nav>; }

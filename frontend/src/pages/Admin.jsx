@@ -1,1 +1,1 @@
-export default function Home() { return <h1>首頁</h1>; }
+export default function Admin() { return <h1>管理後台</h1>; }

@@ -1,1 +1,1 @@
-export default function Home() { return <h1>首頁</h1>; }
+export default function Dashboard() { return <h1>儀表板</h1>; }

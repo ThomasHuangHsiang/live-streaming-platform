@@ -1,1 +1,1 @@
-export default function Home() { return <h1>首頁</h1>; }
+export default function Watch() { return <h1>觀看直播</h1>; }
