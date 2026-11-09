@@ -1,0 +1,18 @@
+{$APP_DOMAIN} {
+	encode gzip
+	handle /api/* {
+		reverse_proxy 127.0.0.1:3000
+	}
+	handle /socket.io/* {
+		reverse_proxy 127.0.0.1:3000
+	}
+	handle {
+		root * /srv/frontend
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+{$LK_DOMAIN} {
+	reverse_proxy 127.0.0.1:7880
+}
