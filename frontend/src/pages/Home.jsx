@@ -2,24 +2,9 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import StreamCard from "../components/StreamCard";
 
-// 當後端尚未啟動時使用的測試用假資料
-const FAKE_STREAMS = [
-  {
-    id: 1,
-    title: "test1",
-    viewerCount: 142,
-    host: { displayName: "小明", username: "xiaoming" },
-  },
-  {
-    id: 2,
-    title: "test2",
-    viewerCount: 88,
-    host: { displayName: "音樂達人", username: "gamer123" },
-  },
-];
-
 export default function Home() {
-  const [streams, setStreams] = useState(FAKE_STREAMS);
+  // 預設值改為空陣列 []，不再使用測試假資料
+  const [streams, setStreams] = useState([]);
 
   useEffect(() => {
     async function fetchStreams() {
@@ -29,7 +14,8 @@ export default function Home() {
           setStreams(data);
         }
       } catch (err) {
-        // 後端未啟動時維持顯示測試假資料，避免頁面崩潰
+        // 後端未啟動或連線失敗時保持空陣列
+        setStreams([]);
       }
     }
 

@@ -324,3 +324,634 @@
 .auth-footer a:hover {
   text-decoration: underline;
 }
+
+/* --- 現代化暗色個人頁 (Profile) 樣式 --- */
+.profile-page-wrapper {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 16px 40px 16px;
+}
+
+/* 頂部 Hero Banner */
+.profile-hero {
+  position: relative;
+  background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
+  border: 1px solid #2d3748;
+  border-radius: 16px;
+  padding: 32px;
+  margin-bottom: 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.profile-hero-main {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+/* 大尺寸主播頭貼頭像 */
+.profile-avatar-large {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+  border: 3px solid #1a1d24;
+}
+
+.profile-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.profile-name-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-display-name {
+  color: #f8fafc;
+  font-size: 1.8rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+.profile-username-tag {
+  color: #818cf8;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.profile-bio-text {
+  color: #94a3b8;
+  font-size: 0.95rem;
+  margin: 4px 0 0 0;
+  line-height: 1.5;
+}
+
+/* 直播中醒目 Banner (Hero 內嵌) */
+.hero-live-badge {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  padding: 12px 20px;
+  border-radius: 12px;
+}
+
+.hero-live-badge .live-text {
+  color: #f87171;
+  font-weight: 700;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-enter-live {
+  background-color: #ef4444;
+  color: #ffffff;
+  padding: 8px 18px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background-color 0.2s ease;
+}
+
+.btn-enter-live:hover {
+  background-color: #dc2626;
+}
+
+/* 雙欄主內容區 */
+.profile-content-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+.profile-panel {
+  background-color: #1a1d24;
+  border: 1px solid #2d3748;
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #2d3748;
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+}
+
+.panel-title {
+  color: #f8fafc;
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 編輯按鈕與表單 */
+.btn-edit-toggle {
+  background-color: #2d3748;
+  color: #e2e8f0;
+  border: 1px solid #4a5568;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-edit-toggle:hover {
+  background-color: #4a5568;
+  color: #ffffff;
+}
+
+.edit-form-textarea {
+  background-color: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 10px;
+  color: #f8fafc;
+  font-size: 0.95rem;
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  outline: none;
+}
+
+.edit-form-textarea:focus {
+  border-color: #6366f1;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.btn-cancel {
+  background-color: transparent;
+  border: 1px solid #475569;
+  color: #94a3b8;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-cancel:hover {
+  background-color: #334155;
+  color: #f1f5f9;
+}
+
+/* 歷史直播卡片網格 */
+.past-streams-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.past-stream-card {
+  background-color: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  padding: 16px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.past-stream-card:hover {
+  transform: translateY(-2px);
+  border-color: #475569;
+}
+
+.past-stream-title {
+  color: #e2e8f0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0 0 8px 0;
+}
+
+.past-stream-date {
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.profile-loading {
+  text-align: center;
+  color: #94a3b8;
+  padding: 60px 0;
+}
+
+/* 行動裝置適應 */
+@media (max-width: 768px) {
+  .profile-hero {
+    flex-direction: column;
+    padding: 20px;
+  }
+
+  .hero-live-badge {
+    width: 100%;
+    justify-content: space-between;
+    box-sizing: border-box;
+  }
+}
+
+/* --- 開播工作室 (Studio) 樣式 --- */
+.studio-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px 40px 16px;
+}
+
+/* 未開播時的準備卡片 */
+.studio-setup-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(100vh - 200px);
+}
+
+.studio-setup-card {
+  background-color: #1a1d24;
+  border: 1px solid #2d3748;
+  border-radius: 16px;
+  padding: 36px 32px;
+  width: 100%;
+  max-width: 460px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  text-align: center;
+}
+
+.studio-setup-title {
+  color: #f8fafc;
+  font-size: 1.8rem;
+  font-weight: 800;
+  margin: 0 0 8px 0;
+}
+
+.studio-setup-subtitle {
+  color: #94a3b8;
+  font-size: 0.95rem;
+  margin-bottom: 24px;
+}
+
+.ended-banner {
+  background-color: rgba(34, 197, 94, 0.15);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  color: #4ade80;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  margin-bottom: 20px;
+}
+
+/* 開播中控制列與標題 */
+.studio-live-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  background-color: #1a1d24;
+  border: 1px solid #2d3748;
+  padding: 16px 20px;
+  border-radius: 12px;
+}
+
+.studio-live-title {
+  color: #f8fafc;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-end-stream {
+  background-color: #ef4444;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 18px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-end-stream:hover {
+  background-color: #dc2626;
+}
+
+.stage-wrapper {
+  background-color: #1a1d24;
+  border: 1px solid #2d3748;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+
+/* 聊天室進入動畫與美化 */
+.studio-chat-animated {
+  animation: slideInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* --- 觀眾頁 (Watch) 樣式 --- */
+.watch-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px 40px 16px;
+}
+
+/* 觀看頁頂部主播與直播資訊欄 */
+.watch-stream-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  background-color: #1a1d24;
+  border: 1px solid #2d3748;
+  padding: 16px 20px;
+  border-radius: 12px;
+}
+
+.watch-stream-title {
+  color: #f8fafc;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.watch-host-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #94a3b8;
+  font-size: 0.95rem;
+}
+
+.watch-host-name {
+  color: #818cf8;
+  font-weight: 600;
+}
+
+/* 狀態蓋版 (結束 / 連線中) */
+.stage-ended-cover {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: radial-gradient(circle, #1e293b 0%, #0f172a 100%);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  color: #cbd5e1;
+  border: 1px solid #2d3748;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.stage-ended-cover h3 {
+  font-size: 1.5rem;
+  color: #f87171;
+  margin: 0;
+}
+
+.stage-loading-cover {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background-color: #0f172a;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: #94a3b8;
+  font-size: 1.1rem;
+  border: 1px solid #2d3748;
+}
+
+/* --- 主舞台 (StageView) 樣式美化 --- */
+.stage-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: #090d16;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 覆寫 LiveKit 內建 GridLayout 樣式 */
+.stage-container .lk-grid-layout {
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+/* 覆寫 LiveKit 鏡頭畫面卡片樣式 */
+.stage-container .lk-participant-tile {
+  background-color: #1a1d24;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #2d3748;
+  transition: border-color 0.2s ease;
+}
+
+.stage-container .lk-participant-tile:hover {
+  border-color: #6366f1;
+}
+
+/* 未開鏡頭時的預設預覽塊圖標與細節 */
+.stage-container .lk-participant-placeholder {
+  background: radial-gradient(circle, #1e293b 0%, #0f172a 100%);
+  color: #64748b;
+}
+
+/* 未來禮物打賞動畫的覆蓋層 (Overlay) */
+.stage-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* --- 即時聊天室 (ChatBox) 樣式 --- */
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 160px);
+  min-height: 500px;
+  background-color: #1a1d24;
+  border: 1px solid #2d3748;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+/* 聊天室頂部標頭 */
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background-color: #0f172a;
+  border-bottom: 1px solid #2d3748;
+  color: #f8fafc;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.chat-viewers-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #1e293b;
+  border: 1px solid #334155;
+  padding: 4px 10px;
+  border-radius: 20px;
+  color: #cbd5e1;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* 訊息列表與滾動條 */
+.chat-message-list {
+  flex: 1;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 自訂客製化暗色滾動條 */
+.chat-message-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat-message-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chat-message-list::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 3px;
+}
+
+.chat-message-list::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* 單條訊息卡片氣泡 */
+.chat-message-item {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #e2e8f0;
+  word-break: break-word;
+  background-color: rgba(15, 23, 42, 0.6);
+  padding: 8px 12px;
+  border-radius: 8px;
+  border-left: 3px solid #6366f1;
+}
+
+.chat-user-name {
+  font-weight: 700;
+  color: #818cf8;
+  margin-right: 6px;
+}
+
+.chat-text {
+  color: #f1f5f9;
+}
+
+/* 底部輸入區域 */
+.chat-footer {
+  padding: 12px;
+  background-color: #0f172a;
+  border-top: 1px solid #2d3748;
+}
+
+.chat-input-form {
+  display: flex;
+  gap: 8px;
+}
+
+.chat-input-field {
+  flex: 1;
+  background-color: #1a1d24;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: #f8fafc;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.chat-input-field:focus {
+  border-color: #6366f1;
+}
+
+.chat-btn-send {
+  background-color: #6366f1;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.chat-btn-send:hover {
+  background-color: #4f46e5;
+}
+
+.chat-muted-notice {
+  text-align: center;
+  color: #64748b;
+  font-size: 0.85rem;
+  margin: 4px 0;
+}
