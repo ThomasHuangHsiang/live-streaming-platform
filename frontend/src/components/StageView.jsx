@@ -16,11 +16,15 @@ export default function StageView({ children }) {
   ).filter((t) => ["host", "costreamer"].includes(roleOf(t.participant)));
 
   return (
-    <div className="stage">
+    <div className="stage-container">
       <GridLayout tracks={tracks}>
         <ParticipantTile />
       </GridLayout>
-      {children}  {/* 之後打賞動畫會放在這裡，疊在畫面上 */}
+
+      {/* 覆蓋層：預留給未來打賞動畫或特效文字使用 */}
+      <div className="stage-overlay">
+        {children}
+      </div>
     </div>
   );
 }

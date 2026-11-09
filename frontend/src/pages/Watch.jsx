@@ -30,7 +30,9 @@ export default function Watch() {
         if (!cancelled) setError(err.message);
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [id, user?.id]);
 
   // 主播結束時收到通知
@@ -40,28 +42,61 @@ export default function Watch() {
     return () => socket.off("stream:ended", onEnded);
   }, [id]);
 
-  if (error) return <p className="error">{error}</p>;
-  if (!stream) return <p>載入中…</p>;
+  if (error)
+    return (
+      <div className="watch-container">
+        <p className="error-message">{error}</p>
+      </div>
+    );
+  if (!stream) return <div className="profile-loading">載入中…</div>;
 
   return (
-    <div className="watch-layout">
-      <section>
-        <h2>{stream.title}</h2>
-        <p className="muted">主播：{stream.host.displayName}</p>
-        {ended ? (
-          <div className="stage ended">直播已結束</div>
-        ) : connection ? (
-          <LiveKitRoom data-lk-theme="default" serverUrl={connection.livekitUrl} token={connection.token}
-            connect video={false} audio={false}>
-            <StageView />
-            <RoomAudioRenderer />
-            <StartAudio label="點這裡開啟聲音" />
-          </LiveKitRoom>
-        ) : (
-          <div className="stage">連線中…</div>
-        )}
-      </section>
-      <ChatBox streamId={id} />
+    <div className="watch-container">
+      <div className="watch-layout">
+        <section>
+          {/* 直播頂部資訊欄 */}
+          <div className="watch-stream-header">
+            <h2 className="watch-stream-title">
+              {!ended && <span className="live-dot"></span>}
+              {stream.title}
+            </h2>
+            <div className="watch-host-info">
+              <span>主播：</span>
+              <span className="watch-host-name">{stream.host.displayName}</span>
+            </div>
+          </div>
+
+          {/* 影音主舞台區塊 */}
+          <div className="stage-wrapper">
+            {ended ? (
+              <div className="stage-ended-cover">
+                <h3>🚫 直播已結束</h3>
+                <p>主播已關閉直播間，感謝你的觀看！</p>
+              </div>
+            ) : connection ? (
+              <LiveKitRoom
+                data-lk-theme="default"
+                serverUrl={connection.livekitUrl}
+                token={connection.token}
+                connect
+                video={false}
+                audio={false}
+              >
+                <StageView />
+                <RoomAudioRenderer />
+                <StartAudio label="🔊 點這裡開啟聲音" />
+              </LiveKitRoom>
+            ) : (
+              <div className="stage-loading-cover">⚡ 正在連線至直播間…</div>
+            )}
+          </div>
+        </section>
+
+        {/* 右側聊天室（沿用 Studio 同款 slideInRight 滑入動畫） */}
+        <div className="studio-chat-animated">
+          <ChatBox streamId={id} />
+        </div>
+      </div>
     </div>
   );
 }
