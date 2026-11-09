@@ -1,0 +1,88 @@
+import { Server } from "socket.io";
+import { prisma } from "../lib/prisma.js";
+import { getUserFromToken, isBanned } from "../middleware/auth.js";
+
+export let io;
+export const streamRoom = (id) => `stream:${id}`;
+export const viewerCount = (id) => io?.sockets.adapter.rooms.get(streamRoom(id))?.size ?? 0;
+
+export function toChatDTO(m) {
+  return {
+    id: m.id, streamId: m.streamId, text: m.text, createdAt: m.createdAt,
+    user: { id: m.user.id, displayName: m.user.displayName, badges: [], nameColor: null },
+  };
+}
+
+function broadcastViewers(streamId) {
+  io.to(streamRoom(streamId)).emit("room:viewers", { streamId, count: viewerCount(streamId) });
+}
+
+// 包一層 try/catch：事件裡出錯沒接住的話，整個後端會當掉
+const safe = (socket, fn) => async (...args) => {
+  try {
+    await fn(...args);
+  } catch (err) {
+    console.error(err);
+    socket.emit("error", { code: "SERVER_ERROR", message: "伺服器發生錯誤" });
+  }
+};
+
+export function initSocket(server) {
+  io = new Server(server, { cors: { origin: "*" } });
+
+  // 連線時檢查 token；沒有 token 就是訪客
+  io.use(async (socket, next) => {
+    const token = socket.handshake.auth?.token;
+    socket.data.user = token ? await getUserFromToken(token) : null;
+    next();
+  });
+
+  io.on("connection", (socket) => {
+    const user = socket.data.user;
+    if (user) socket.join(`user:${user.id}`);
+
+    socket.on("room:join", safe(socket, async ({ streamId }) => {
+      streamId = Number(streamId);
+      socket.join(streamRoom(streamId));
+      const rows = await prisma.chatMessage.findMany({
+        where: { streamId }, orderBy: { id: "desc" }, take: 50, include: { user: true },
+      });
+      socket.emit("chat:history", { streamId, messages: rows.reverse().map(toChatDTO) });
+      broadcastViewers(streamId);
+    }));
+
+    socket.on("room:leave", safe(socket, async ({ streamId }) => {
+      socket.leave(streamRoom(Number(streamId)));
+      broadcastViewers(Number(streamId));
+    }));
+
+    socket.on("chat:send", safe(socket, async ({ streamId, text }) => {
+      if (!user) return socket.emit("error", { code: "UNAUTHORIZED", message: "請先登入才能聊天" });
+      const fresh = await prisma.user.findUnique({ where: { id: user.id } });
+      if (isBanned(fresh)) return socket.emit("error", { code: "BANNED", message: "帳號已被停權" });
+
+      text = String(text ?? "").trim();
+      if (!text || text.length > 200) return socket.emit("error", { code: "VALIDATION_ERROR", message: "訊息要 1–200 字" });
+
+      const now = Date.now();
+      if (now - (socket.data.lastChatAt ?? 0) < 1000) {
+        return socket.emit("error", { code: "TOO_FAST", message: "發言太快了，等一秒" });
+      }
+      socket.data.lastChatAt = now;
+
+      const stream = await prisma.stream.findUnique({ where: { id: Number(streamId) } });
+      if (!stream || stream.status !== "LIVE") return;
+      const msg = await prisma.chatMessage.create({
+        data: { streamId: stream.id, userId: user.id, text }, include: { user: true },
+      });
+      io.to(streamRoom(stream.id)).emit("chat:message", toChatDTO(msg));
+    }));
+
+    // 斷線時更新他所在直播間的人數
+    socket.on("disconnecting", () => {
+      for (const room of socket.rooms) {
+        if (room.startsWith("stream:")) setTimeout(() => broadcastViewers(Number(room.slice(7))), 0);
+      }
+    });
+  });
+}
