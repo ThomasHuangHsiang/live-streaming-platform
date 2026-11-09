@@ -5,6 +5,7 @@ import meRoutes from "./routes/me.js";
 import userRoutes from "./routes/users.js";
 import { errorHandler } from "./lib/errors.js";
 import streamRoutes from "./routes/streams.js";
+import webhookRoutes from "./routes/webhook.js";
 
 export const app = express();
 app.use(cors());
