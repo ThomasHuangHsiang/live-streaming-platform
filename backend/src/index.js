@@ -2,7 +2,7 @@ import { initSocket } from "./socket/index.js";
 import "dotenv/config";          // 一定放第一行，先讀 .env
 import http from "node:http";
 import { app } from "./app.js";
-import { startCleanupJob } from "./services/cleanup.js";
+import { startCleanupJob }  from "./jobs/cleanup.js";
 
 const server = http.createServer(app);
 initSocket(server);
