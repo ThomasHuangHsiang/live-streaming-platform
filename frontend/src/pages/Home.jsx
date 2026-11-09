@@ -2,19 +2,19 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import StreamCard from "../components/StreamCard";
 
-// 後端尚未對接完成時的測試用假資料
+// 當後端尚未啟動時使用的測試用假資料
 const FAKE_STREAMS = [
   {
     id: 1,
-    title: "歡迎來到直播間 1",
-    viewerCount: 12,
+    title: "test1",
+    viewerCount: 142,
     host: { displayName: "小明", username: "xiaoming" },
   },
   {
     id: 2,
-    title: "遊戲實況中！",
+    title: "test2",
     viewerCount: 88,
-    host: { displayName: "遊戲達人", username: "gamer123" },
+    host: { displayName: "音樂達人", username: "gamer123" },
   },
 ];
 
@@ -43,13 +43,20 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="home-page" style={{ padding: "20px" }}>
-      <h2>熱門直播</h2>
+    <div className="home-container">
+      <div className="home-header">
+        <h2 className="home-title">
+          <span className="live-dot"></span> 熱門直播
+        </h2>
+        <span className="stream-count">共 {streams.length} 個直播間</span>
+      </div>
 
       {streams.length === 0 ? (
-        <p>目前沒有人在直播</p>
+        <div className="empty-streams">
+          <p>目前沒有人在直播</p>
+        </div>
       ) : (
-        <div className="stream-list" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: "20px", marginTop: "16px" }}>
+        <div className="stream-grid">
           {streams.map((stream) => (
             <StreamCard key={stream.id} stream={stream} />
           ))}

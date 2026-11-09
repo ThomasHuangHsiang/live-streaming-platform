@@ -11,33 +11,31 @@ export default function Navbar() {
   }
 
   return (
-    <nav className="navbar">
-      {/* 左邊：網站名稱（點擊回到首頁） */}
+    <header className="navbar">
+      {/* 左側：品牌標題 */}
       <div className="nav-brand">
         <Link to="/">LiveStream Platform</Link>
       </div>
 
-      {/* 右邊：依登入狀態切換顯示內容 */}
-      <div className="nav-menu">
+      {/* 右側：選單與狀態 */}
+      <nav className="nav-menu">
         {user ? (
-          // 已登入狀態
           <>
             <Link to="/studio" className="nav-item">
-              開播
+              🎥 開播
             </Link>
-            
-            <span className="nav-item coins">
+
+            <span className="nav-item coins" title="目前虛擬幣">
               💰 {user.coins ?? 0}
             </span>
 
             <Link to={`/u/${user.username}`} className="nav-item user-name">
-              {user.displayName || user.username}
+              👤 {user.displayName || user.username}
             </Link>
 
-            {/* 若身分為 ADMIN，額外顯示管理後台入口 */}
             {user.role === "ADMIN" && (
               <Link to="/admin" className="nav-item admin-link">
-                管理後台
+                ⚙️ 管理後台
               </Link>
             )}
 
@@ -46,7 +44,6 @@ export default function Navbar() {
             </button>
           </>
         ) : (
-          // 未登入狀態
           <>
             <Link to="/login" className="nav-item">
               登入
@@ -56,7 +53,7 @@ export default function Navbar() {
             </Link>
           </>
         )}
-      </div>
-    </nav>
+      </nav>
+    </header>
   );
 }

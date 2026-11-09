@@ -13,3 +13,314 @@
   .watch-layout { grid-template-columns: 1fr; }
   .chat { height: 50vh; }
 }
+
+/* --- Navbar 樣式 --- */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #1a1d24;
+  padding: 12px 24px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+  margin-bottom: 20px;
+}
+
+.nav-brand a {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #6366f1;
+  text-decoration: none;
+  letter-spacing: 0.5px;
+  transition: color 0.2s ease;
+}
+
+.nav-brand a:hover {
+  color: #818cf8;
+}
+
+.nav-menu {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.nav-item {
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 6px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.nav-item:hover {
+  background-color: #2d3748;
+  color: #ffffff;
+}
+
+/* 虛擬幣膠囊標籤 */
+.nav-item.coins {
+  background-color: #2d3748;
+  border: 1px solid #4a5568;
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-weight: 600;
+  color: #fbbf24;
+}
+
+/* 管理員按鈕標籤 */
+.nav-item.admin-link {
+  background-color: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.nav-item.admin-link:hover {
+  background-color: #ef4444;
+  color: #ffffff;
+}
+
+/* 註冊按鈕樣式 */
+.nav-item.btn-register {
+  background-color: #6366f1;
+  color: #ffffff;
+}
+
+.nav-item.btn-register:hover {
+  background-color: #4f46e5;
+}
+
+/* 登出按鈕 */
+.btn-logout {
+  background-color: transparent;
+  border: 1px solid #4a5568;
+  color: #cbd5e1;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-logout:hover {
+  background-color: #e53e3e;
+  border-color: #e53e3e;
+  color: #ffffff;
+}
+
+/* 行動裝置響應式微調 */
+@media (max-width: 800px) {
+  .navbar {
+    padding: 10px 16px;
+  }
+
+  .nav-menu {
+    gap: 8px;
+  }
+
+  .nav-item {
+    padding: 4px 8px;
+    font-size: 0.85rem;
+  }
+
+  .btn-logout {
+    padding: 4px 10px;
+    font-size: 0.85rem;
+  }
+}
+
+/* --- 首頁 (Home) 樣式 --- */
+.home-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 8px 16px 32px 16px;
+}
+
+.home-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #2d3748;
+  padding-bottom: 12px;
+}
+
+.home-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #097bc7;
+  margin: 0;
+}
+
+/* 標題旁的閃爍紅點 */
+.live-dot {
+  width: 10px;
+  height: 10px;
+  background-color: #ef4444;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #ef4444;
+  animation: blink 1.5s infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.stream-count {
+  color: #a0aec0;
+  font-size: 0.9rem;
+}
+
+/* 直播卡片網格佈局 */
+.stream-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+/* 無直播狀態提示 */
+.empty-streams {
+  text-align: center;
+  padding: 60px 20px;
+  background-color: #1a1d24;
+  border: 1px dashed #4a5568;
+  border-radius: 8px;
+  color: #a0aec0;
+  font-size: 1.1rem;
+}
+
+/* --- 認證表單 (Login & Register) 樣式 --- */
+.auth-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(100vh - 160px);
+  padding: 20px 16px;
+}
+
+.auth-card {
+  background-color: #1a1d24;
+  border: 1px solid #2d3748;
+  border-radius: 12px;
+  padding: 32px 28px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.auth-title {
+  color: #f7fafc;
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: 0 0 24px 0;
+  text-align: center;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  color: #cbd5e1;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.auth-form input,
+.auth-form select {
+  background-color: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: #f8fafc;
+  font-size: 0.95rem;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.auth-form input::placeholder,
+.auth-form select option[value=""] {
+  color: #64748b;
+}
+
+.auth-form input:focus,
+.auth-form select:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+}
+
+.auth-form select {
+  cursor: pointer;
+}
+
+.btn-submit {
+  background-color: #6366f1;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  margin-top: 8px;
+}
+
+.btn-submit:hover:not(:disabled) {
+  background-color: #4f46e5;
+}
+
+.btn-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error-message {
+  background-color: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #f87171;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.privacy-notice {
+  color: #94a3b8;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  margin-top: 4px;
+  text-align: center;
+}
+
+.auth-footer {
+  margin-top: 20px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 0.9rem;
+}
+
+.auth-footer a {
+  color: #818cf8;
+  text-decoration: none;
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+.auth-footer a:hover {
+  text-decoration: underline;
+}

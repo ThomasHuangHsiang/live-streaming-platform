@@ -61,56 +61,101 @@ export default function Profile() {
     }
   }
 
-  if (loading) return <div style={{ padding: "20px" }}>載入中...</div>;
+  if (loading) return <div className="profile-loading">載入中...</div>;
 
   return (
-    <div className="profile-page" style={{ padding: "20px", maxWidth: "600px" }}>
-      <h1>{profileUser?.displayName || profileUser?.username} 的個人頁</h1>
-      <p style={{ color: "#666" }}>@{profileUser?.username}</p>
-      <p>簡介：{profileUser?.bio || "尚無簡介"}</p>
-
-      {/* 若該使用者正在直播，顯示連線按鈕 */}
-      {liveStream && (
-        <div style={{ margin: "20px 0", padding: "16px", background: "#f0fff4", border: "1px solid #68d391", borderRadius: "8px" }}>
-          <h3 style={{ margin: "0 0 8px 0" }}>🔴 正在直播中：{liveStream.title}</h3>
-          <Link to={`/live/${liveStream.id}`} style={{ display: "inline-block", padding: "6px 16px", background: "#e53e3e", color: "#fff", textDecoration: "none", borderRadius: "4px" }}>
-            進入直播間
-          </Link>
+    <div className="profile-container">
+      <div className="profile-card">
+        {/* 用戶基本資訊區塊 */}
+        <div className="profile-header">
+          <div className="profile-title-group">
+            <h1 className="profile-name">
+              {profileUser?.displayName || profileUser?.username}
+            </h1>
+            <span className="profile-username">@{profileUser?.username}</span>
+          </div>
+          <div className="profile-bio">
+            {profileUser?.bio || "尚無個人簡介"}
+          </div>
         </div>
-      )}
 
-      {/* 如果是登入者自己的頁面，提供編輯按鈕 */}
-      {isSelf && (
-        <div style={{ marginTop: "20px" }}>
-          {!isEditing ? (
-            <button onClick={() => setIsEditing(true)}>編輯個人資料</button>
+        {/* 若該使用者正在直播，顯示提示與連線按鈕 */}
+        {liveStream && (
+          <div className="live-banner">
+            <div className="live-banner-info">
+              <h3>🔴 正在直播中：{liveStream.title}</h3>
+            </div>
+            <Link to={`/live/${liveStream.id}`} className="btn-enter-live">
+              進入直播間
+            </Link>
+          </div>
+        )}
+
+        {/* 登入者本人時顯示的編輯區塊 */}
+        {isSelf && (
+          <div className="edit-section">
+            {!isEditing ? (
+              <button
+                className="btn-edit-toggle"
+                onClick={() => setIsEditing(true)}
+              >
+                ✏️ 編輯個人資料
+              </button>
+            ) : (
+              <form className="edit-form" onSubmit={handleSaveProfile}>
+                <h3>編輯個人資料</h3>
+                <div className="form-group">
+                  <label>顯示名稱</label>
+                  <input
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="form-group" style={{ marginTop: "12px" }}>
+                  <label>個人簡介</label>
+                  <textarea
+                    rows={3}
+                    value={bio}
+                    onChange={(e) => setBio(e.target.value)}
+                  />
+                </div>
+                {error && <p className="error-message">{error}</p>}
+                <div className="form-actions">
+                  <button type="submit" className="btn-submit">
+                    儲存
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-cancel"
+                    onClick={() => setIsEditing(false)}
+                  >
+                    取消
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        )}
+
+        {/* 歷史直播紀錄 */}
+        <div className="past-streams-section">
+          <h3 className="section-title">歷史直播紀錄</h3>
+          {pastStreams.length === 0 ? (
+            <p style={{ color: "#64748b", fontSize: "0.9rem" }}>
+              尚無歷史直播紀錄
+            </p>
           ) : (
-            <form onSubmit={handleSaveProfile} style={{ border: "1px solid #ccc", padding: "16px", borderRadius: "8px", marginTop: "10px" }}>
-              <h3>編輯資料</h3>
-              <div style={{ marginBottom: "10px" }}>
-                <label>顯示名稱：</label>
-                <input value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
-              </div>
-              <div style={{ marginBottom: "10px" }}>
-                <label>個人簡介：</label>
-                <textarea value={bio} onChange={(e) => setBio(e.target.value)} style={{ width: "100%", height: "60px" }} />
-              </div>
-              {error && <p style={{ color: "red" }}>{error}</p>}
-              <div>
-                <button type="submit">儲存</button>
-                <button type="button" onClick={() => setIsEditing(false)} style={{ marginLeft: "10px" }}>取消</button>
-              </div>
-            </form>
+            <ul className="past-streams-list">
+              {pastStreams.map((s) => (
+                <li key={s.id} className="past-stream-item">
+                  📹 {s.title}
+                </li>
+              ))}
+            </ul>
           )}
         </div>
-      )}
-
-      <h3 style={{ marginTop: "30px" }}>歷史直播紀錄</h3>
-      {pastStreams.length === 0 ? <p style={{ color: "#888" }}>尚無歷史直播紀錄</p> : (
-        <ul>
-          {pastStreams.map((s) => <li key={s.id}>{s.title}</li>)}
-        </ul>
-      )}
+      </div>
     </div>
   );
 }
