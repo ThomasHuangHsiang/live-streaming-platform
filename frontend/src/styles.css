@@ -955,3 +955,406 @@
   font-size: 0.85rem;
   margin: 4px 0;
 }
+
+/* --- 4-16 同台直播與邀請通知樣式 --- */
+.invite-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1000;
+  background-color: #1e1b4b;
+  border: 1px solid #6366f1;
+  border-radius: 12px;
+  padding: 16px 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 280px;
+  animation: slideInRight 0.3s ease;
+}
+
+.invite-toast-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.invite-toast-content p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.invite-icon {
+  font-size: 1.4rem;
+}
+
+.invite-toast-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.btn-accept-invite {
+  background-color: #6366f1;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-accept-invite:hover {
+  background-color: #4f46e5;
+}
+
+.btn-decline-invite {
+  background-color: transparent;
+  border: 1px solid #475569;
+  color: #cbd5e1;
+  border-radius: 6px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+
+.btn-decline-invite:hover {
+  background-color: #334155;
+}
+
+/* 同台嘉賓標籤與離開按鈕 */
+.costream-badge {
+  background-color: rgba(99, 102, 241, 0.2);
+  color: #818cf8;
+  border: 1px solid #6366f1;
+  font-size: 0.8rem;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.btn-leave-costream {
+  background-color: #475569;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 18px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-leave-costream:hover {
+  background-color: #334155;
+}
+
+/* 主播同台管理面板 */
+.costream-panel {
+  background-color: #1a1d24;
+  border: 1px solid #2d3748;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 16px;
+}
+
+.costream-panel-title {
+  color: #f8fafc;
+  font-size: 1.1rem;
+  margin: 0 0 14px 0;
+}
+
+.costream-invite-form {
+  display: flex;
+  gap: 10px;
+}
+
+.invite-feedback {
+  font-size: 0.85rem;
+  color: #cbd5e1;
+  margin: 8px 0 0 0;
+}
+
+.costream-list-wrapper {
+  margin-top: 18px;
+  border-top: 1px solid #2d3748;
+  padding-top: 14px;
+}
+
+.costream-list-wrapper h4 {
+  color: #94a3b8;
+  font-size: 0.9rem;
+  margin: 0 0 10px 0;
+}
+
+.muted-text {
+  color: #64748b;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.costream-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.costream-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #0f172a;
+  border: 1px solid #1e293b;
+  padding: 10px 14px;
+  border-radius: 8px;
+  color: #e2e8f0;
+  font-size: 0.9rem;
+}
+
+.btn-remove-costreamer {
+  background-color: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.btn-remove-costreamer:hover {
+  background-color: #ef4444;
+  color: #ffffff;
+}
+
+/* --- 4-17 管理後台與檢舉樣式 --- */
+.admin-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.admin-no-permission {
+  text-align: center;
+  padding: 80px 20px;
+  background-color: #1a1d24;
+  border: 1px solid #2d3748;
+  border-radius: 12px;
+  margin: 40px auto;
+  max-width: 480px;
+  color: #f8fafc;
+}
+
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.admin-header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: #f8fafc;
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 8px;
+  background-color: #0f172a;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1px solid #1e293b;
+}
+
+.admin-tab-btn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.admin-tab-btn:hover {
+  color: #f8fafc;
+}
+
+.admin-tab-btn.active {
+  background-color: #6366f1;
+  color: #ffffff;
+}
+
+/* 總覽四張數字卡 */
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.stat-card {
+  background-color: #1a1d24;
+  border: 1px solid #2d3748;
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stat-label {
+  color: #94a3b8;
+  font-size: 0.9rem;
+}
+
+.stat-value {
+  color: #f8fafc;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.stat-value.highlight-live {
+  color: #10b981;
+}
+
+.stat-value.highlight-warn {
+  color: #f59e0b;
+}
+
+/* 搜尋列與表格 */
+.admin-search-bar {
+  display: flex;
+  gap: 10px;
+  max-width: 420px;
+  margin-bottom: 16px;
+}
+
+.admin-table-wrapper {
+  background-color: #1a1d24;
+  border: 1px solid #2d3748;
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #e2e8f0;
+  font-size: 0.92rem;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 14px 16px;
+  text-align: left;
+  border-bottom: 1px solid #2d3748;
+}
+
+.admin-table th {
+  background-color: #0f172a;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.admin-table tr:last-child td {
+  border-bottom: none;
+}
+
+.empty-cell {
+  text-align: center !important;
+  color: #64748b;
+  padding: 32px !important;
+}
+
+.action-cell {
+  display: flex;
+  gap: 8px;
+}
+
+/* 狀態徽章與按鈕 */
+.badge-normal {
+  background-color: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+}
+
+.badge-banned {
+  background-color: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+}
+
+.btn-admin-danger {
+  background-color: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-admin-danger:hover:not(:disabled) {
+  background-color: #ef4444;
+  color: #ffffff;
+}
+
+.btn-admin-danger:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-admin-secondary {
+  background-color: #334155;
+  color: #e2e8f0;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.btn-admin-secondary:hover {
+  background-color: #475569;
+}
+
+/* 觀看頁檢舉按鈕與表單 */
+.btn-report-stream {
+  background: transparent;
+  border: 1px solid #334155;
+  color: #94a3b8;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.btn-report-stream:hover {
+  border-color: #ef4444;
+  color: #f87171;
+}
+
+.report-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #2d3748;
+  flex-wrap: wrap;
+}
+
+.report-feedback {
+  font-size: 0.85rem;
+  color: #cbd5e1;
+}

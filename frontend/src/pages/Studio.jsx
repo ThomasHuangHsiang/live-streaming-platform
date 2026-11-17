@@ -1,37 +1,115 @@
-import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { LiveKitRoom, ControlBar, RoomAudioRenderer } from "@livekit/components-react";
 import { api } from "../api";
+import { socket } from "../socket";
 import { useAuth } from "../auth/AuthContext";
 import StageView from "../components/StageView";
 import ChatBox from "../components/ChatBox";
 
 export default function Studio() {
   const { user, loading } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // 檢查是否為接受邀請進來的同台主播
+  const guestData = location.state?.guest || null;
+
   const [title, setTitle] = useState("");
-  const [live, setLive] = useState(null); // { stream, connection }
+  const [live, setLive] = useState(guestData); // 若為受邀者，直接帶入 { stream, connection }
   const [ended, setEnded] = useState(false);
   const [error, setError] = useState("");
+
+  // 同台主播管理狀態（僅原主播使用）
+  const [inviteUsername, setInviteUsername] = useState("");
+  const [inviteMsg, setInviteMsg] = useState("");
+  const [costreamers, setCostreamers] = useState(guestData?.stream?.costreamers || []);
+
+  const isGuest = Boolean(guestData);
+  const streamId = live?.stream?.id;
+
+  // 監聽同台主播列表更新與直播結束事件
+  useEffect(() => {
+    if (!streamId) return;
+
+    const onCostreamUpdated = (data) => {
+      if (data.streamId === streamId) {
+        setCostreamers(data.costreamers || []);
+      }
+    };
+
+    const onStreamEnded = (data) => {
+      if (data.streamId === streamId && isGuest) {
+        alert("主播已結束這場直播");
+        navigate("/");
+      }
+    };
+
+    socket.on("costream:updated", onCostreamUpdated);
+    socket.on("stream:ended", onStreamEnded);
+
+    return () => {
+      socket.off("costream:updated", onCostreamUpdated);
+      socket.off("stream:ended", onStreamEnded);
+    };
+  }, [streamId, isGuest, navigate]);
 
   if (loading) return <div className="profile-loading">載入中…</div>;
   if (!user) return <Navigate to="/login" />;
 
+  // 原主播開播
   async function start() {
     setError("");
     try {
-      setLive(await api("/streams", { method: "POST", body: { title } }));
+      const res = await api("/streams", { method: "POST", body: { title } });
+      setLive(res);
+      setCostreamers(res.stream?.costreamers || []);
     } catch (err) {
       setError(err.message);
     }
   }
 
+  // 原主播結束整場直播
   async function stop() {
     await api(`/streams/${live.stream.id}/end`, { method: "POST" }).catch(() => {});
     setLive(null);
     setEnded(true);
   }
 
-  // 尚未開播介面
+  // 同台主播離開房間（不結束原主播的直播）[cite: 24]
+  function leaveCostream() {
+    navigate("/");
+  }
+
+  // 發送同台邀請[cite: 24]
+  async function handleInvite(e) {
+    e.preventDefault();
+    if (!inviteUsername.trim()) return;
+    setInviteMsg("");
+    try {
+      await api(`/streams/${streamId}/invites`, {
+        method: "POST",
+        body: { username: inviteUsername.trim() },
+      });
+      setInviteMsg(`✅ 已發送邀請給 ${inviteUsername}`);
+      setInviteUsername("");
+    } catch (err) {
+      setInviteMsg(`❌ ${err.message}`);
+    }
+  }
+
+  // 移除同台主播[cite: 24]
+  async function handleRemoveCostreamer(targetUserId) {
+    try {
+      await api(`/streams/${streamId}/costreamers/${targetUserId}`, {
+        method: "DELETE",
+      });
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  // 尚未開播介面（僅非受邀者會看到）[cite: 24]
   if (!live) {
     return (
       <div className="studio-container studio-setup-wrapper">
@@ -70,7 +148,7 @@ export default function Studio() {
     );
   }
 
-  // 開播中介面
+  // 開播中 / 同台直播中介面
   const { stream, connection } = live;
   return (
     <div className="studio-container">
@@ -81,10 +159,18 @@ export default function Studio() {
             <h2 className="studio-live-title">
               <span className="live-dot"></span>
               {stream.title}
+              {isGuest && <span className="costream-badge">同台嘉賓</span>}
             </h2>
-            <button className="btn-end-stream" onClick={stop}>
-              ⏹️ 結束直播
-            </button>
+
+            {isGuest ? (
+              <button className="btn-leave-costream" onClick={leaveCostream}>
+                🚪 離開同台
+              </button>
+            ) : (
+              <button className="btn-end-stream" onClick={stop}>
+                ⏹️ 結束直播
+              </button>
+            )}
           </div>
 
           {/* LiveKit 主舞台區塊 */}
@@ -96,7 +182,10 @@ export default function Studio() {
               connect
               video
               audio
-              onDisconnected={() => setError("與直播伺服器斷線了")}
+              onDisconnected={() => {
+                if (isGuest) navigate("/");
+                else setError("與直播伺服器斷線了");
+              }}
             >
               <StageView />
               <ControlBar controls={{ camera: true, microphone: true, screenShare: false, leave: false }} />
@@ -105,9 +194,52 @@ export default function Studio() {
           </div>
 
           {error && <p className="error-message">{error}</p>}
+
+          {/* 原主播專屬：邀請同台與同台名單管理面板[cite: 24] */}
+          {!isGuest && (
+            <div className="costream-panel">
+              <h3 className="costream-panel-title">🤝 同台直播管理</h3>
+              <form className="costream-invite-form" onSubmit={handleInvite}>
+                <input
+                  className="chat-input-field"
+                  placeholder="輸入對方帳號 (username) 邀請同台..."
+                  value={inviteUsername}
+                  onChange={(e) => setInviteUsername(e.target.value)}
+                />
+                <button type="submit" className="chat-btn-send" disabled={!inviteUsername.trim()}>
+                  發送邀請
+                </button>
+              </form>
+              {inviteMsg && <p className="invite-feedback">{inviteMsg}</p>}
+
+              <div className="costream-list-wrapper">
+                <h4>目前同台主播（{costreamers.length} 人）</h4>
+                {costreamers.length === 0 ? (
+                  <p className="muted-text">目前沒有其他同台主播</p>
+                ) : (
+                  <ul className="costream-list">
+                    {costreamers.map((c) => (
+                      <li key={c.id} className="costream-item">
+                        <span>
+                          🎙️ <strong>{c.displayName}</strong> (@{c.username})
+                        </span>
+                        <button
+                          type="button"
+                          className="btn-remove-costreamer"
+                          onClick={() => handleRemoveCostreamer(c.id)}
+                        >
+                          移除
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          )}
         </section>
 
-        {/* 帶有淡入/滑入動畫的聊天室 */}
+        {/* 右側聊天室 */}
         <div className="studio-chat-animated">
           <ChatBox streamId={stream.id} />
         </div>
