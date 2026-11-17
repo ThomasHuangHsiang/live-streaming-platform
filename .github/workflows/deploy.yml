@@ -1,0 +1,16 @@
+name: Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:      # 也可以在 GitHub 上手動按執行
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: SSH 到 Azure 執行部署
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: azureuser
+          key: ${{ secrets.VM_SSH_KEY }}
+          script: /opt/live/infra/deploy.sh
