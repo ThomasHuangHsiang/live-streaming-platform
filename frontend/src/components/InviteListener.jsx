@@ -18,7 +18,6 @@ export default function InviteListener() {
     try {
       const data = await api(`/invites/${invite.inviteId}/accept`, { method: "POST" });
       setInvite(null);
-      // 帶著後端核發的 guest connection 資訊跳轉到 Studio
       navigate("/studio", { state: { guest: data } });
     } catch (err) {
       alert(err.message || "接受邀請失敗");
@@ -36,7 +35,7 @@ export default function InviteListener() {
       <div className="invite-toast-content">
         <span className="invite-icon">🎙️</span>
         <p>
-          <strong>{invite.from.displayName}</strong> 邀請你加入同台直播！
+          <strong>{invite.from?.displayName || invite.from?.username}</strong> 邀請你加入同台直播！
         </p>
       </div>
       <div className="invite-toast-actions">

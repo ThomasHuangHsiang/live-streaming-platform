@@ -16,7 +16,7 @@ export default function Studio() {
   const guestData = location.state?.guest || null;
 
   const [title, setTitle] = useState("");
-  const [live, setLive] = useState(guestData); // 若為受邀者，直接帶入 { stream, connection }
+  const [live, setLive] = useState(guestData);
   const [ended, setEnded] = useState(false);
   const [error, setError] = useState("");
 
@@ -28,12 +28,22 @@ export default function Studio() {
   const isGuest = Boolean(guestData);
   const streamId = live?.stream?.id;
 
+  // 若使用者原本就在 /studio 頁面才按下接受邀請，同步更新連線資料
+  useEffect(() => {
+    if (guestData) {
+      setLive(guestData);
+      setCostreamers(guestData.stream?.costreamers || []);
+      setEnded(false);
+      setError("");
+    }
+  }, [guestData]);
+
   // 監聽同台主播列表更新與直播結束事件
   useEffect(() => {
     if (!streamId) return;
 
     const onCostreamUpdated = (data) => {
-      if (data.streamId === streamId) {
+      if (!data.streamId || data.streamId === streamId) {
         setCostreamers(data.costreamers || []);
       }
     };
@@ -84,12 +94,12 @@ export default function Studio() {
     setEnded(true);
   }
 
-  // 同台主播離開房間（不結束原主播的直播）[cite: 24]
+  // 同台主播離開房間（不結束原主播的直播）
   function leaveCostream() {
     navigate("/");
   }
 
-  // 發送同台邀請[cite: 24]
+  // 發送同台邀請
   async function handleInvite(e) {
     e.preventDefault();
     if (!inviteUsername.trim()) return;
@@ -106,7 +116,7 @@ export default function Studio() {
     }
   }
 
-  // 移除同台主播[cite: 24]
+  // 移除同台主播
   async function handleRemoveCostreamer(targetUserId) {
     try {
       await api(`/streams/${streamId}/costreamers/${targetUserId}`, {
@@ -117,7 +127,7 @@ export default function Studio() {
     }
   }
 
-  // 尚未開播介面（僅非受邀者會看到）[cite: 24]
+  // 尚未開播介面（僅非受邀者會看到）
   if (!live) {
     return (
       <div className="studio-container studio-setup-wrapper">
@@ -203,7 +213,7 @@ export default function Studio() {
 
           {error && <p className="error-message">{error}</p>}
 
-          {/* 原主播專屬：邀請同台與同台名單管理面板[cite: 24] */}
+          {/* 原主播專屬：邀請同台與同台名單管理面板 */}
           {!isGuest && (
             <div className="costream-panel">
               <h3 className="costream-panel-title">🤝 同台直播管理</h3>
