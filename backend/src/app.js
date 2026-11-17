@@ -7,6 +7,8 @@ import { errorHandler } from "./lib/errors.js";
 import streamRoutes from "./routes/streams.js";
 import webhookRoutes from "./routes/webhook.js";
 import inviteRoutes from "./routes/invites.js";   // 加在其他 import 旁邊
+import reportRoutes from "./routes/reports.js";
+import adminRoutes from "./routes/admin.js";
 
 
 export const app = express();
@@ -20,5 +22,7 @@ app.use("/api/me", meRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/streams", streamRoutes);
 app.use("/api/invites", inviteRoutes);            // 加在 app.use("/api/streams", ...) 下面
+app.use("/api/reports", reportRoutes);
+app.use("/api/admin", adminRoutes);
 
 app.use(errorHandler);   // 一定放最後
