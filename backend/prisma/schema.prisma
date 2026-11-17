@@ -10,7 +10,7 @@ generator client {
 
 datasource db {
   provider = "mysql"
-  url= env("DATABASE_URL")
+  url      = env("DATABASE_URL")
 }
 
 enum Role {
@@ -30,22 +30,41 @@ enum Gender {
   UNDISCLOSED
 }
 
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  REMOVED
+}
+
+model CoStreamInvite {
+  id         Int          @id @default(autoincrement())
+  streamId   Int
+  stream     Stream       @relation(fields: [streamId], references: [id])
+  fromUserId Int
+  toUserId   Int
+  toUser     User         @relation(fields: [toUserId], references: [id])
+  status     InviteStatus @default(PENDING)
+  createdAt  DateTime     @default(now())
+}
+
 model User {
-  id           Int       @id @default(autoincrement())
-  username     String    @unique @db.VarChar(32)
+  id           Int           @id @default(autoincrement())
+  username     String        @unique @db.VarChar(32)
   passwordHash String
-  displayName  String    @db.VarChar(32)
-  bio          String    @default("") @db.VarChar(200)
+  displayName  String        @db.VarChar(32)
+  bio          String        @default("") @db.VarChar(200)
   avatarUrl    String?
-  role         Role      @default(USER)
-  coins        Int       @default(1000)
-  gender       Gender    @default(UNDISCLOSED)
+  role         Role          @default(USER)
+  coins        Int           @default(1000)
+  gender       Gender        @default(UNDISCLOSED)
   birthYear    Int?
-  country      String    @default("OTHER") @db.VarChar(5)
+  country      String        @default("OTHER") @db.VarChar(5)
   bannedUntil  DateTime?
-  createdAt    DateTime  @default(now())
+  createdAt    DateTime      @default(now())
   streams      Stream[]
   messages     ChatMessage[]
+  coStreamInvites CoStreamInvite[]
 }
 
 model Stream {
@@ -59,6 +78,7 @@ model Stream {
   peakViewers   Int            @default(0)
   messages      ChatMessage[]
   watchSessions WatchSession[]
+  coStreamInvites CoStreamInvite[]
 }
 
 model ChatMessage {

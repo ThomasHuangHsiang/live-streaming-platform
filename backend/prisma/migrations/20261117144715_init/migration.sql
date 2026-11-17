@@ -1,0 +1,17 @@
+-- CreateTable
+CREATE TABLE `CoStreamInvite` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `streamId` INTEGER NOT NULL,
+    `fromUserId` INTEGER NOT NULL,
+    `toUserId` INTEGER NOT NULL,
+    `status` ENUM('PENDING', 'ACCEPTED', 'DECLINED', 'REMOVED') NOT NULL DEFAULT 'PENDING',
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- AddForeignKey
+ALTER TABLE `CoStreamInvite` ADD CONSTRAINT `CoStreamInvite_streamId_fkey` FOREIGN KEY (`streamId`) REFERENCES `Stream`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `CoStreamInvite` ADD CONSTRAINT `CoStreamInvite_toUserId_fkey` FOREIGN KEY (`toUserId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;

@@ -17,3 +17,45 @@ Content-Type: application/json
 ### 我的資料（自動帶上一個請求拿到的 token）
 GET {{base}}/me
 Authorization: Bearer {{login.response.body.$.token}}
+
+### A 登入
+# @name loginA
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "username": "thomas", "password": "123456" }
+
+### A 開播
+# @name startA
+POST {{base}}/streams
+Authorization: Bearer {{loginA.response.body.$.token}}
+Content-Type: application/json
+
+{ "title": "同台測試" }
+
+### A 邀請 B
+# @name invite
+POST {{base}}/streams/{{startA.response.body.$.stream.id}}/invites
+Authorization: Bearer {{loginA.response.body.$.token}}
+Content-Type: application/json
+
+{ "username": "aa123456" }
+
+### B 登入
+# @name loginB
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "username": "aa123456", "password": "aa123456" }
+
+### B 接受邀請（數字換成第 2 步回傳的邀請 id）
+POST {{base}}/invites/{{invite.response.body.$.id}}/accept
+Authorization: Bearer {{loginB.response.body.$.token}}
+
+### B 拒絕邀請（測拒絕時要先用 A 再發一張新邀請）
+POST {{base}}/invites/{{invite.response.body.$.id}}/decline
+Authorization: Bearer {{loginB.response.body.$.token}}
+
+### A 把 B 請下台（userId 換成 B 的 id，可以在 Prisma Studio 的 User 表查）
+DELETE {{base}}/streams/{{startA.response.body.$.stream.id}}/costreamers/4
+Authorization: Bearer {{loginA.response.body.$.token}}

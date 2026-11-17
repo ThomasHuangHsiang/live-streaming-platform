@@ -29,3 +29,27 @@ export async function endStream(streamId, reason) {
   io.to(streamRoom(streamId)).emit("stream:ended", { streamId, reason });
   try { await roomService().deleteRoom(roomName(streamId)); } catch { /* 房間可能本來就沒了 */ }
 }
+
+// 查出某場直播「已接受邀請」的同台主播
+async function findCostreamers(streamId) {
+  const invites = await prisma.coStreamInvite.findMany({
+    where: { streamId, status: "ACCEPTED" },
+    include: { toUser: true },
+  });
+  return invites.map((i) => shortUser(i.toUser));
+}
+
+// 回傳完整的直播資料，costreamers 會填上真的資料
+export async function getStreamDTO(streamId) {
+  const s = await prisma.stream.findUnique({ where: { id: streamId }, include: { host: true } });
+  if (!s) return null;
+  return { ...toStreamDTO(s), costreamers: await findCostreamers(s.id) };
+}
+
+// 通知直播間裡的所有人：同台名單變了
+export async function broadcastCostreamers(streamId) {
+  io.to(streamRoom(streamId)).emit("costream:updated", {
+    streamId,
+    costreamers: await findCostreamers(streamId),
+  });
+}
