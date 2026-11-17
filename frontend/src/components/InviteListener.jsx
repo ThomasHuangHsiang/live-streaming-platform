@@ -8,8 +8,24 @@ export default function InviteListener() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    socket.on("costream:invited", setInvite);
-    return () => socket.off("costream:invited", setInvite);
+    console.log("【InviteListener 掛載】Socket 目前連線狀態:", socket.connected, "ID:", socket.id);
+
+    const onInvited = (data) => {
+      console.log("【成功收到邀請資料】", data);
+      setInvite(data);
+    };
+
+    const onAny = (event, ...args) => {
+      console.log("【收到任何 Socket 事件】事件名稱:", event, "內容:", args);
+    };
+
+    socket.on("costream:invited", onInvited);
+    socket.onAny(onAny);
+
+    return () => {
+      socket.off("costream:invited", onInvited);
+      socket.offAny(onAny);
+    };
   }, []);
 
   if (!invite) return null;
