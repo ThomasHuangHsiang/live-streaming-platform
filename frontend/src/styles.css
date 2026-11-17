@@ -1358,3 +1358,20 @@
   font-size: 0.85rem;
   color: #cbd5e1;
 }
+
+.nav-live-badge {
+  background-color: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border: 1px solid #ef4444;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.nav-live-badge:hover {
+  background-color: #ef4444;
+  color: #ffffff;
+}

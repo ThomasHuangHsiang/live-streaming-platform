@@ -54,6 +54,14 @@ export default function Studio() {
     };
   }, [streamId, isGuest, navigate]);
 
+  // 直播中關閉分頁或重新整理時，跳出瀏覽器確認視窗
+  useEffect(() => {
+    if (!live) return;
+    const warn = (e) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [live]);
+
   if (loading) return <div className="profile-loading">載入中…</div>;
   if (!user) return <Navigate to="/login" />;
 
