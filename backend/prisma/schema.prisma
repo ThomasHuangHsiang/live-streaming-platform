@@ -37,6 +37,23 @@ enum InviteStatus {
   REMOVED
 }
 
+enum ReportStatus {
+  OPEN
+  RESOLVED
+}
+
+model Report {
+  id           Int          @id @default(autoincrement())
+  reporterId   Int
+  reporter     User         @relation("ReportsMade", fields: [reporterId], references: [id])
+  targetUserId Int
+  target       User         @relation("ReportsReceived", fields: [targetUserId], references: [id])
+  streamId     Int?
+  reason       String       @db.VarChar(200)
+  status       ReportStatus @default(OPEN)
+  createdAt    DateTime     @default(now())
+}
+
 model CoStreamInvite {
   id         Int          @id @default(autoincrement())
   streamId   Int
@@ -49,35 +66,37 @@ model CoStreamInvite {
 }
 
 model User {
-  id           Int           @id @default(autoincrement())
-  username     String        @unique @db.VarChar(32)
-  passwordHash String
-  displayName  String        @db.VarChar(32)
-  bio          String        @default("") @db.VarChar(200)
-  avatarUrl    String?
-  role         Role          @default(USER)
-  coins        Int           @default(1000)
-  gender       Gender        @default(UNDISCLOSED)
-  birthYear    Int?
-  country      String        @default("OTHER") @db.VarChar(5)
-  bannedUntil  DateTime?
-  createdAt    DateTime      @default(now())
-  streams      Stream[]
-  messages     ChatMessage[]
+  id              Int              @id @default(autoincrement())
+  username        String           @unique @db.VarChar(32)
+  passwordHash    String
+  displayName     String           @db.VarChar(32)
+  bio             String           @default("") @db.VarChar(200)
+  avatarUrl       String?
+  role            Role             @default(USER)
+  coins           Int              @default(1000)
+  gender          Gender           @default(UNDISCLOSED)
+  birthYear       Int?
+  country         String           @default("OTHER") @db.VarChar(5)
+  bannedUntil     DateTime?
+  createdAt       DateTime         @default(now())
+  streams         Stream[]
+  messages        ChatMessage[]
   coStreamInvites CoStreamInvite[]
+  reportsMade     Report[]         @relation("ReportsMade")
+  reportsReceived Report[]         @relation("ReportsReceived")
 }
 
 model Stream {
-  id            Int            @id @default(autoincrement())
-  hostId        Int
-  host          User           @relation(fields: [hostId], references: [id])
-  title         String         @db.VarChar(100)
-  status        StreamStatus   @default(LIVE)
-  startedAt     DateTime       @default(now())
-  endedAt       DateTime?
-  peakViewers   Int            @default(0)
-  messages      ChatMessage[]
-  watchSessions WatchSession[]
+  id              Int              @id @default(autoincrement())
+  hostId          Int
+  host            User             @relation(fields: [hostId], references: [id])
+  title           String           @db.VarChar(100)
+  status          StreamStatus     @default(LIVE)
+  startedAt       DateTime         @default(now())
+  endedAt         DateTime?
+  peakViewers     Int              @default(0)
+  messages        ChatMessage[]
+  watchSessions   WatchSession[]
   coStreamInvites CoStreamInvite[]
 }
 

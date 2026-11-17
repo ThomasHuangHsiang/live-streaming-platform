@@ -59,3 +59,36 @@ Authorization: Bearer {{loginB.response.body.$.token}}
 ### A 把 B 請下台（userId 換成 B 的 id，可以在 Prisma Studio 的 User 表查）
 DELETE {{base}}/streams/{{startA.response.body.$.stream.id}}/costreamers/4
 Authorization: Bearer {{loginA.response.body.$.token}}
+
+
+
+### B 檢舉 A 以外的某人（targetUserId 填 C 的 id）
+POST {{base}}/reports
+Authorization: Bearer {{loginB.response.body.$.token}}
+Content-Type: application/json
+
+{ "targetUserId": 3, "reason": "聊天室洗版" }
+
+### 管理員：總覽
+GET {{base}}/admin/overview
+Authorization: Bearer {{loginB.response.body.$.token}}
+
+### 管理員：看待處理檢舉
+# @name reports
+GET {{base}}/admin/reports
+Authorization: Bearer {{loginB.response.body.$.token}}
+
+### 管理員：處理第一筆檢舉，停權被檢舉的人
+POST {{base}}/admin/reports/{{reports.response.body.$[0].id}}/resolve
+Authorization: Bearer {{loginB.response.body.$.token}}
+Content-Type: application/json
+
+{ "action": "BAN" }
+
+### 管理員：搜尋使用者
+GET {{base}}/admin/users?q=Bearer
+Authorization: Bearer {{loginB.response.body.$.token}}
+
+### 一般帳號打管理員 API（應該 403）
+GET {{base}}/admin/overview
+Authorization: Bearer {{loginA.response.body.$.token}}
