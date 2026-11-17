@@ -15,6 +15,12 @@ export default function Watch() {
   const [ended, setEnded] = useState(false);
   const [error, setError] = useState("");
 
+  // 檢舉功能狀態
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [reportReason, setReportReason] = useState("");
+  const [reportMsg, setReportMsg] = useState("");
+  const [reporting, setReporting] = useState(false);
+
   // 取得直播資訊和觀眾通行證；登入狀態改變時重拿
   useEffect(() => {
     let cancelled = false;
@@ -42,6 +48,39 @@ export default function Watch() {
     return () => socket.off("stream:ended", onEnded);
   }, [id]);
 
+  // 送出檢舉
+  async function handleReportSubmit(e) {
+    e.preventDefault();
+    if (!user) {
+      setReportMsg("❌ 請先登入後再進行檢舉");
+      return;
+    }
+    if (!reportReason.trim()) return;
+
+    setReporting(true);
+    setReportMsg("");
+    try {
+      await api("/reports", {
+        method: "POST",
+        body: {
+          streamId: id,
+          targetUserId: stream.host?.id,
+          reason: reportReason.trim(),
+        },
+      });
+      setReportMsg("✅ 檢舉已送出，管理員將會儘快審核");
+      setReportReason("");
+      setTimeout(() => {
+        setShowReportModal(false);
+        setReportMsg("");
+      }, 1500);
+    } catch (err) {
+      setReportMsg(`❌ ${err.message || "檢舉送出失敗"}`);
+    } finally {
+      setReporting(false);
+    }
+  }
+
   if (error)
     return (
       <div className="watch-container">
@@ -63,8 +102,48 @@ export default function Watch() {
             <div className="watch-host-info">
               <span>主播：</span>
               <span className="watch-host-name">{stream.host.displayName}</span>
+              <button
+                type="button"
+                className="btn-report-stream"
+                style={{ marginLeft: "12px" }}
+                onClick={() => {
+                  setShowReportModal((prev) => !prev);
+                  setReportMsg("");
+                }}
+              >
+                🚩 檢舉
+              </button>
             </div>
           </div>
+
+          {/* 展開的檢舉表單 */}
+          {showReportModal && (
+            <form
+              className="report-box"
+              style={{ marginBottom: "14px" }}
+              onSubmit={handleReportSubmit}
+            >
+              <input
+                className="chat-input-field"
+                placeholder="請輸入檢舉理由..."
+                value={reportReason}
+                onChange={(e) => setReportReason(e.target.value)}
+                maxLength={200}
+                required
+              />
+              <button type="submit" className="btn-admin-danger" disabled={reporting}>
+                {reporting ? "送出中..." : "送出"}
+              </button>
+              <button
+                type="button"
+                className="btn-admin-secondary"
+                onClick={() => setShowReportModal(false)}
+              >
+                取消
+              </button>
+              {reportMsg && <span className="report-feedback">{reportMsg}</span>}
+            </form>
+          )}
 
           {/* 影音主舞台區塊 */}
           <div className="stage-wrapper">
