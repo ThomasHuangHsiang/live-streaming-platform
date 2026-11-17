@@ -24,17 +24,17 @@ export default function Admin() {
     setBusy(true);
     try {
       if (currentTab === "overview") {
-        const data = await api("/admin/overview");[cite: 2]
+        const data = await api("/admin/overview");
         setOverview(data);
       } else if (currentTab === "streams") {
-        const data = await api("/admin/streams?status=LIVE");[cite: 2]
+        const data = await api("/admin/streams?status=LIVE");
         setStreams(data.streams || data || []);
       } else if (currentTab === "users") {
         const q = encodeURIComponent(query.trim());
-        const data = await api(`/admin/users?q=${q}`);[cite: 2]
+        const data = await api(`/admin/users?q=${q}`);
         setUsers(data.users || data || []);
       } else if (currentTab === "reports") {
-        const data = await api("/admin/reports");[cite: 2]
+        const data = await api("/admin/reports");
         setReports(data.reports || data || []);
       }
     } catch (err) {
@@ -46,7 +46,7 @@ export default function Admin() {
 
   if (loading) return <div className="profile-loading">載入中…</div>;
 
-  // 權限檢查：非管理員顯示「沒有權限」[cite: 2]
+  // 權限檢查：非管理員顯示「沒有權限」 
   if (!user || user.role !== "ADMIN") {
     return (
       <div className="admin-no-permission">
@@ -56,25 +56,25 @@ export default function Admin() {
     );
   }
 
-  // 1. 強制關台[cite: 2]
+  // 1. 強制關台 
   async function handleTerminate(streamId) {
-    if (!window.confirm("確定要關台嗎？")) return;[cite: 2]
+    if (!window.confirm("確定要關台嗎？")) return;
     try {
-      await api(`/admin/streams/${streamId}/terminate`, { method: "POST" });[cite: 2]
+      await api(`/admin/streams/${streamId}/terminate`, { method: "POST" });
       loadTabData("streams");
     } catch (err) {
       alert(err.message);
     }
   }
 
-  // 2. 停權 7 天 / 解除停權[cite: 2]
+  // 2. 停權 7 天 / 解除停權 
   async function handleBan(userId) {
-    if (!window.confirm("確定要將此使用者停權 7 天嗎？")) return;[cite: 2]
+    if (!window.confirm("確定要將此使用者停權 7 天嗎？")) return;
     try {
       await api(`/admin/users/${userId}/ban`, {
         method: "POST",
         body: { days: 7 },
-      });[cite: 2]
+      });
       loadTabData("users");
     } catch (err) {
       alert(err.message);
@@ -83,21 +83,21 @@ export default function Admin() {
 
   async function handleUnban(userId) {
     try {
-      await api(`/admin/users/${userId}/unban`, { method: "POST" });[cite: 2]
+      await api(`/admin/users/${userId}/unban`, { method: "POST" });
       loadTabData("users");
     } catch (err) {
       alert(err.message);
     }
   }
 
-  // 3. 處理檢舉（駁回 / 停權）[cite: 2]
+  // 3. 處理檢舉（駁回 / 停權） 
   async function handleResolveReport(reportId, action) {
-    if (action === "BAN" && !window.confirm("確定要將被檢舉人停權嗎？")) return;[cite: 2]
+    if (action === "BAN" && !window.confirm("確定要將被檢舉人停權嗎？")) return;
     try {
       await api(`/admin/reports/${reportId}/resolve`, {
         method: "POST",
         body: { action }, // 依後端實作，通常為 "DISMISS" 或 "BAN"
-      });[cite: 2]
+      }); 
       loadTabData("reports");
     } catch (err) {
       alert(err.message);
@@ -138,29 +138,29 @@ export default function Admin() {
 
       {busy && <p className="muted-text">資料更新中…</p>}
 
-      {/* 分頁 1：總覽（四張數字卡）[cite: 2] */}
+      {/* 分頁 1：總覽（四張數字卡）  */}
       {tab === "overview" && overview && (
         <div className="overview-grid">
           <div className="stat-card">
             <span className="stat-label">註冊人數</span>
-            <strong className="stat-value">{overview.totalUsers ?? overview.usersCount ?? 0}</strong>[cite: 2]
+            <strong className="stat-value">{overview.totalUsers ?? overview.usersCount ?? 0}</strong> 
           </div>
           <div className="stat-card">
             <span className="stat-label">直播中</span>
-            <strong className="stat-value highlight-live">{overview.liveStreams ?? overview.liveCount ?? 0}</strong>[cite: 2]
+            <strong className="stat-value highlight-live">{overview.liveStreams ?? overview.liveCount ?? 0}</strong> 
           </div>
           <div className="stat-card">
             <span className="stat-label">今日直播</span>
-            <strong className="stat-value">{overview.todayStreams ?? overview.todayCount ?? 0}</strong>[cite: 2]
+            <strong className="stat-value">{overview.todayStreams ?? overview.todayCount ?? 0}</strong> 
           </div>
           <div className="stat-card">
             <span className="stat-label">待處理檢舉</span>
-            <strong className="stat-value highlight-warn">{overview.pendingReports ?? overview.reportsCount ?? 0}</strong>[cite: 2]
+            <strong className="stat-value highlight-warn">{overview.pendingReports ?? overview.reportsCount ?? 0}</strong> 
           </div>
         </div>
       )}
 
-      {/* 分頁 2：直播中[cite: 2] */}
+      {/* 分頁 2：直播中  */}
       {tab === "streams" && (
         <div className="admin-table-wrapper">
           <table className="admin-table">
@@ -191,7 +191,7 @@ export default function Admin() {
                         onClick={() => handleTerminate(s.id)}
                       >
                         強制關台
-                      </button>[cite: 2]
+                      </button> 
                     </td>
                   </tr>
                 ))
@@ -201,7 +201,7 @@ export default function Admin() {
         </div>
       )}
 
-      {/* 分頁 3：使用者[cite: 2] */}
+      {/* 分頁 3：使用者  */}
       {tab === "users" && (
         <div>
           <form
@@ -267,7 +267,7 @@ export default function Admin() {
                             >
                               停權 7 天
                             </button>
-                          )}[cite: 2]
+                          )} 
                         </td>
                       </tr>
                     );
@@ -279,7 +279,7 @@ export default function Admin() {
         </div>
       )}
 
-      {/* 分頁 4：檢舉[cite: 2] */}
+      {/* 分頁 4：檢舉  */}
       {tab === "reports" && (
         <div className="admin-table-wrapper">
           <table className="admin-table">
@@ -314,7 +314,7 @@ export default function Admin() {
                         onClick={() => handleResolveReport(r.id, "BAN")}
                       >
                         停權
-                      </button>[cite: 2]
+                      </button> 
                     </td>
                   </tr>
                 ))

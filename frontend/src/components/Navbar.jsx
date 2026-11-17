@@ -1,12 +1,31 @@
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { api } from "../api";
 import { useAuth } from "../auth/AuthContext";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [myLiveStream, setMyLiveStream] = useState(null);
+
+  useEffect(() => {
+    if (!user) {
+      setMyLiveStream(null);
+      return;
+    }
+
+    api("/streams/mine")
+      .then((data) => {
+        const active = data?.stream || (data?.id ? data : null);
+        setMyLiveStream(active?.status === "LIVE" ? active : null);
+      })
+      .catch(() => setMyLiveStream(null));
+  }, [user, location.pathname]);
 
   function handleLogout() {
     logout();
+    setMyLiveStream(null);
     navigate("/login");
   }
 
@@ -21,9 +40,15 @@ export default function Navbar() {
       <nav className="nav-menu">
         {user ? (
           <>
-            <Link to="/studio" className="nav-item">
-              🎥 開播
-            </Link>
+            {myLiveStream ? (
+              <Link to="/studio" className="nav-live-badge">
+                🔴 直播中・回到控制台
+              </Link>
+            ) : (
+              <Link to="/studio" className="nav-item">
+                🎥 開播
+              </Link>
+            )}
 
             <span className="nav-item coins" title="目前虛擬幣">
               💰 {user.coins ?? 0}
