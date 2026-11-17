@@ -17,6 +17,7 @@ export default function Studio() {
 
   const [title, setTitle] = useState("");
   const [live, setLive] = useState(guestData);
+  const [checking, setChecking] = useState(true); // [新增] 檢查是否已有進行中直播的載入狀態
   const [ended, setEnded] = useState(false);
   const [error, setError] = useState("");
 
@@ -27,6 +28,32 @@ export default function Studio() {
 
   const isGuest = Boolean(guestData);
   const streamId = live?.stream?.id;
+
+  // [新增] 進到開播頁時，先問後端：我是不是已經在直播？
+  useEffect(() => {
+    if (!user) return;
+    if (guestData) {
+      setChecking(false);
+      return;
+    }
+
+    let cancelled = false;
+    api("/streams/mine")
+      .then((data) => {
+        if (!cancelled && data?.stream) {
+          setLive(data);
+          setCostreamers(data.stream.costreamers || []);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setChecking(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id, guestData]);
 
   // 若使用者原本就在 /studio 頁面才按下接受邀請，同步更新連線資料
   useEffect(() => {
@@ -74,6 +101,7 @@ export default function Studio() {
 
   if (loading) return <div className="profile-loading">載入中…</div>;
   if (!user) return <Navigate to="/login" />;
+  if (checking) return <div className="profile-loading">載入中…</div>; // [新增] 等待後端確認直播狀態
 
   // 原主播開播
   async function start() {
