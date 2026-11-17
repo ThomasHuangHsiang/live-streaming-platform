@@ -16,6 +16,20 @@ router.get("/", async (req, res) => {
   res.json(rows.map(toStreamDTO).sort((a, b) => b.viewerCount - a.viewerCount));
 });
 
+// 回傳登入者正在進行的直播，並重新發一張主播通行證
+router.get("/mine", requireAuth, async (req, res) => {
+  const stream = await prisma.stream.findFirst({
+    where: { hostId: req.user.id, status: "LIVE" },
+    include: { host: true },
+  });
+  if (!stream) return res.json({ stream: null, connection: null });
+
+  const connection = await createConnection({
+    streamId: stream.id, identity: `user-${req.user.id}`, name: req.user.displayName, role: "host",
+  });
+  res.json({ stream: toStreamDTO(stream), connection });
+});
+
 router.get("/:id", async (req, res) => {
   const s = await prisma.stream.findUnique({ where: { id: Number(req.params.id) }, include: { host: true } });
   if (!s) throw new ApiError(404, "NOT_FOUND", "找不到這場直播");
