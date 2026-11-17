@@ -77,7 +77,7 @@ router.post("/:id/invites", requireAuth, async (req, res) => {
   });
 
   // 5. 即時通知對方（送到他自己的 Socket.io 房間 user:<id>）
-  io.to('user:${target.id}').emit("costream:invited", {
+  io.to(`user:${target.id}`).emit("costream:invited", {
     inviteId: invite.id,
     streamId: stream.id,
     from: { id: req.user.id, username: req.user.username, displayName: req.user.displayName },
