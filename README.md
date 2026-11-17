@@ -1,4 +1,4 @@
-# live-streaming-platform
+## live-streaming-platform
 # instructions to observe
 cd /opt/live/infra
 docker compose ps                       # 每個服務是不是活著
