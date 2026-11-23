@@ -1676,3 +1676,52 @@
 .dashboard-chart-wide {
   grid-column: 1 / -1;
 }
+/* 4-22 忠誠點數進度條 */
+.loyalty-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  color: #f8fafc;
+  font-size: 0.9rem;
+}
+.loyalty-text {
+  margin-bottom: 8px;
+}
+.loyalty-bar-bg {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: #0f172a;
+  overflow: hidden;
+}
+.loyalty-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6366f1, #ec4899);
+  transition: width 0.3s ease;
+}
+
+/* 4-22 聊天室徽章標籤 */
+.chat-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.badge-active {
+  background: #0ea5e9;
+  color: #ffffff;
+}
+.badge-supporter {
+  background: #f59e0b;
+  color: #111827;
+}
+.badge-loyal {
+  background: #ec4899;
+  color: #ffffff;
+}

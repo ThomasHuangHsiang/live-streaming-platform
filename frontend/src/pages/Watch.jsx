@@ -31,6 +31,9 @@ export default function Watch() {
   const [donateError, setDonateError] = useState("");
   const [donating, setDonating] = useState(false);
 
+  // 4-22 忠誠點數狀態
+  const [loyalty, setLoyalty] = useState(null);
+
   // 取得直播資訊和觀眾通行證；登入狀態改變時重拿
   useEffect(() => {
     let cancelled = false;
@@ -57,6 +60,34 @@ export default function Watch() {
     socket.on("stream:ended", onEnded);
     return () => socket.off("stream:ended", onEnded);
   }, [id]);
+
+  // 4-22 取得當前主播頻道的忠誠點數，並監聽 points:updated 即時更新
+  useEffect(() => {
+    const hostId = stream?.host?.id;
+    if (!user || !hostId) {
+      setLoyalty(null);
+      return;
+    }
+
+    let cancelled = false;
+    api(`/channels/${hostId}/points`)
+      .then((data) => {
+        if (!cancelled) setLoyalty(data);
+      })
+      .catch(() => {});
+
+    const onPointsUpdated = (data) => {
+      if (Number(data.streamerId) === Number(hostId)) {
+        setLoyalty({ points: data.points, level: data.level });
+      }
+    };
+
+    socket.on("points:updated", onPointsUpdated);
+    return () => {
+      cancelled = true;
+      socket.off("points:updated", onPointsUpdated);
+    };
+  }, [user?.id, stream?.host?.id]);
 
   // 送出檢舉
   async function handleReportSubmit(e) {
@@ -281,8 +312,31 @@ export default function Watch() {
           </div>
         </section>
 
-        {/* 右側投票卡片與聊天室 */}
+        {/* 右側忠誠點數、投票卡片與聊天室 */}
         <div className="studio-chat-animated">
+          {user && loyalty && (
+            <div className="loyalty-card">
+              <div className="loyalty-text">
+                {loyalty.points >= 500 ? (
+                  <span>
+                    🏅 你的點數：<strong>{loyalty.points}</strong>（已解鎖鐵粉徽章）
+                  </span>
+                ) : (
+                  <span>
+                    🏅 你的點數：<strong>{loyalty.points}</strong>，再{" "}
+                    <strong>{500 - loyalty.points}</strong> 點解鎖鐵粉徽章
+                  </span>
+                )}
+              </div>
+              <div className="loyalty-bar-bg">
+                <div
+                  className="loyalty-bar-fill"
+                  style={{ width: `${Math.min(100, (loyalty.points / 500) * 100)}%` }}
+                />
+              </div>
+            </div>
+          )}
+
           <PollCard streamId={id} />
           <ChatBox streamId={id} />
         </div>
