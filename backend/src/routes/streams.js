@@ -6,7 +6,8 @@ import { ApiError } from "../lib/errors.js";
 import { createConnection, roomService, roomName } from "../lib/livekit.js";
 import { requireAuth, optionalAuth } from "../middleware/auth.js";
 import { toStreamDTO, findLiveStream, endStream, getStreamDTO, broadcastCostreamers } from "../services/streams.js";
-import { io } from "../socket/index.js";
+import { io, streamRoom } from "../socket/index.js";
+import { toPollDTO, closePoll } from "../services/polls.js";
 
 const router = Router();
 
@@ -30,11 +31,11 @@ router.get("/mine", requireAuth, async (req, res) => {
   res.json({ stream: toStreamDTO(stream), connection });
 });
 
-router.get("/:id", async (req, res) => {
+/*router.get("/:id", async (req, res) => {
   const s = await prisma.stream.findUnique({ where: { id: Number(req.params.id) }, include: { host: true } });
   if (!s) throw new ApiError(404, "NOT_FOUND", "找不到這場直播");
   res.json(toStreamDTO(s));
-});
+});*/
 
 // 開播
 router.post("/", requireAuth, async (req, res) => {
@@ -100,6 +101,82 @@ router.post("/:id/viewer-token", optionalAuth, async (req, res) => {
   res.json(await createConnection({
     streamId: stream.id, identity, name: req.user?.displayName ?? "訪客", role: "viewer",
   }));
+});
+
+router.post("/:id/donations", requireAuth, async (req, res) => {
+  const { amount, message } = z.object({
+    amount: z.number().int().min(1).max(10000),
+    message: z.string().max(50).default(""),
+  }).parse(req.body);
+  const stream = await findLiveStream(req.params.id);
+  if (stream.hostId === req.user.id) throw new ApiError(400, "VALIDATION_ERROR", "不能打賞自己");
+
+  const { donation, coins } = await prisma.$transaction(async (tx) => {
+    // 餘額夠才扣：條件寫在 where 裡，兩個分頁同時按也不會扣成負的
+    const r = await tx.user.updateMany({
+      where: { id: req.user.id, coins: { gte: amount } }, data: { coins: { decrement: amount } },
+    });
+    if (r.count === 0) throw new ApiError(400, "INSUFFICIENT_COINS", "虛擬幣不足");
+    await tx.user.update({ where: { id: stream.hostId }, data: { coins: { increment: amount } } });
+    const donation = await tx.donation.create({
+      data: { streamId: stream.id, fromUserId: req.user.id, toUserId: stream.hostId, amount, message },
+    });
+    const me = await tx.user.findUnique({ where: { id: req.user.id } });
+    return { donation, coins: me.coins };
+  });
+
+  io.to(streamRoom(stream.id)).emit("donation:new", {
+    id: donation.id, streamId: stream.id, amount, message, createdAt: donation.createdAt,
+    from: { id: req.user.id, displayName: req.user.displayName },
+  });
+  res.status(201).json({ donation, coins });
+});
+
+// 主播發起投票
+router.post("/:id/polls", requireAuth, async (req, res) => {
+  const { question, options, durationSec } = z.object({
+    question: z.string().min(1).max(100),
+    options: z.array(z.string().min(1).max(50)).min(2).max(4),
+    durationSec: z.number().int().min(15).max(600),
+  }).parse(req.body);
+
+  const stream = await findLiveStream(req.params.id);
+  if (stream.hostId !== req.user.id) {
+    throw new ApiError(403, "FORBIDDEN", "只有主播可以發起投票");
+  }
+
+  // 先把這場直播還開著的舊投票關掉
+  const oldPolls = await prisma.poll.findMany({
+    where: { streamId: stream.id, status: "OPEN" },
+  });
+  for (const p of oldPolls) await closePoll(p.id);
+
+  const endsAt = new Date(Date.now() + durationSec * 1000);
+  const poll = await prisma.poll.create({
+    data: { streamId: stream.id, question, options, endsAt },
+  });
+
+  const dto = await toPollDTO(poll, req.user.id);
+  io.to(streamRoom(stream.id)).emit("poll:started", { ...dto, myVote: null });
+
+  // 時間到自動關閉
+  setTimeout(() => {
+    closePoll(poll.id).catch((err) => console.error("自動關閉投票失敗", err));
+  }, durationSec * 1000);
+
+  res.status(201).json(dto);
+});
+
+// 查目前進行中的投票（觀眾中途進場用）
+router.get("/:id/polls/active", optionalAuth, async (req, res) => {
+  const streamId = Number(req.params.id);
+  const poll = await prisma.poll.findFirst({
+    where: { streamId, status: "OPEN", endsAt: { gt: new Date() } },
+    orderBy: { id: "desc" },
+  });
+  if (!poll) return res.json(null);
+
+  res.json(await toPollDTO(poll, req.user?.id));
 });
 
 // 主播結束直播
