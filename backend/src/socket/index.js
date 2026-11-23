@@ -101,6 +101,7 @@ export function initSocket(server) {
       const msg = await prisma.chatMessage.create({
         data: { streamId: stream.id, userId: user.id, text }, include: { user: true },
       });
+      const rewards = await getChatRewards(user.id, stream); // ← 補上這一行
       io.to(streamRoom(stream.id)).emit("chat:message", toChatDTO(msg, rewards));
     }));
 
