@@ -1859,3 +1859,13 @@
   color: #ffffff;
   font-size: 1.1rem;
 }
+
+.host-link {
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.host-link:hover {
+  text-decoration: underline;
+}

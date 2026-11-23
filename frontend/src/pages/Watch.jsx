@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import { LiveKitRoom, RoomAudioRenderer, StartAudio } from "@livekit/components-react";
 import { api } from "../api";
 import { socket } from "../socket";
@@ -168,7 +168,14 @@ export default function Watch() {
             </h2>
             <div className="watch-host-info">
               <span>主播：</span>
-              <span className="watch-host-name">{stream.host.displayName}</span>
+              <Link
+                to={`/u/${stream.host.username}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="watch-host-name host-link"
+              >
+                {stream.host.displayName}
+              </Link>
 
               {/* 6-1-5 訂閱按鈕 */}
               <SubscribeButton streamerId={stream.host.id} />
