@@ -44,6 +44,156 @@ function toCountMap(raw, keyFields) {
   return map;
 }
 
+// 將實歲年齡歸類到固定 5 個區間
+function classifyAge(age) {
+  if (age < 18) return "未滿 18";
+  if (age <= 24) return "18-24";
+  if (age <= 34) return "25-34";
+  if (age <= 44) return "35-44";
+  return "45 以上";
+}
+
+// 解析西元出生年 (birthyear) 或年齡區間字串，轉為固定順序的長條圖資料
+function buildAgeData(stats) {
+  const buckets = {
+    "未滿 18": 0,
+    "18-24": 0,
+    "25-34": 0,
+    "35-44": 0,
+    "45 以上": 0,
+  };
+
+  if (!stats || typeof stats !== "object") {
+    return AGE_ORDER.map((age) => ({ age, count: 0 }));
+  }
+
+  const currentYear = new Date().getFullYear();
+
+  const resolveBucket = (rawKey) => {
+    if (rawKey === null || rawKey === undefined || rawKey === "") return null;
+    const str = String(rawKey).trim();
+
+    // 1. 若為純數字（西元出生年如 2005，或已算好的歲數如 21）
+    if (/^\d+$/.test(str)) {
+      const num = Number(str);
+      if (num >= 1900 && num <= currentYear) {
+        return classifyAge(currentYear - num);
+      }
+      if (num >= 0 && num <= 130) {
+        return classifyAge(num);
+      }
+      return null;
+    }
+
+    // 2. 若為區間字串（相容中英文、有無空格、底線或波浪號）
+    const normalized = str.replace(/\s+/g, "").replace(/[_~]/g, "-").toUpperCase();
+    if (["未滿18", "<18", "UNDER-18", "UNDER18", "0-17"].includes(normalized)) return "未滿 18";
+    if (["18-24", "AGE-18-24"].includes(normalized)) return "18-24";
+    if (["25-34", "AGE-25-34"].includes(normalized)) return "25-34";
+    if (["35-44", "AGE-35-44"].includes(normalized)) return "35-44";
+    if (["45以上", "45+", "OVER-45", "45-PLUS", "AGE-45-PLUS"].includes(normalized)) return "45 以上";
+
+    return null;
+  };
+
+  // 尋找 stats 中所有可能存放出生年或年齡統計的欄位
+  const candidateKeys = [
+    "ageGroups",
+    "ages",
+    "age",
+    "ageDistribution",
+    "ageRanges",
+    "birthYears",
+    "birthyears",
+    "birthYear",
+    "birthyear",
+    ...Object.keys(stats).filter((k) => /age|birth|year/i.test(k)),
+  ];
+  const uniqueKeys = [...new Set(candidateKeys)];
+
+  for (const field of uniqueKeys) {
+    const source = stats[field];
+    if (!source) continue;
+
+    const tempBuckets = {
+      "未滿 18": 0,
+      "18-24": 0,
+      "25-34": 0,
+      "35-44": 0,
+      "45 以上": 0,
+    };
+    let hasPositiveCount = false;
+
+    if (Array.isArray(source)) {
+      for (const item of source) {
+        if (item === null || item === undefined) continue;
+        // 原始年份陣列：[2005, 1998, ...]
+        if (typeof item === "number" || typeof item === "string") {
+          const b = resolveBucket(item);
+          if (b) {
+            tempBuckets[b] += 1;
+            hasPositiveCount = true;
+          }
+          continue;
+        }
+        // 物件陣列：[{ birthyear: 2005, count: 3 }] 或 Prisma groupBy 的 _count 格式
+        if (typeof item === "object") {
+          const k = [
+            item.birthyear,
+            item.birthYear,
+            item.year,
+            item.ageGroup,
+            item.age,
+            item.range,
+            item.group,
+            item.bucket,
+            item.key,
+            item.name,
+            item.label,
+          ].find((v) => v !== undefined && v !== null);
+
+          let c = item.count ?? item.value ?? item.total;
+          if (c === undefined && item._count !== undefined) {
+            c =
+              typeof item._count === "number"
+                ? item._count
+                : typeof item._count === "object" && item._count !== null
+                ? Object.values(item._count)[0]
+                : 0;
+          }
+
+          const numCount = Number(c ?? 0);
+          const b = resolveBucket(k);
+          if (b && numCount > 0) {
+            tempBuckets[b] += numCount;
+            hasPositiveCount = true;
+          }
+        }
+      }
+    } else if (typeof source === "object") {
+      // 物件格式：{ "2005": 3, "1999": 2 } 或 { "18-24": 3 }
+      for (const [k, v] of Object.entries(source)) {
+        const numCount = Number(v ?? 0);
+        const b = resolveBucket(k);
+        if (b && numCount > 0) {
+          tempBuckets[b] += numCount;
+          hasPositiveCount = true;
+        }
+      }
+    }
+
+    if (hasPositiveCount) {
+      Object.assign(buckets, tempBuckets);
+      break;
+    }
+  }
+
+  return AGE_ORDER.map((age) => ({
+    age,
+    count: buckets[age] ?? 0,
+  }));
+}
+
 export default function Dashboard() {
   const { user, loading } = useAuth();
   const [days, setDays] = useState(30);
@@ -84,17 +234,8 @@ export default function Dashboard() {
     color: g.color,
   }));
 
-  // 2. 年齡層長條圖資料（嚴格依照固定順序，缺漏補 0）
-  const rawAgeMap = toCountMap(stats?.ageGroups, ["ageGroup", "range", "group", "key", "name"]);
-  const normalizedAgeMap = {
-    ...rawAgeMap,
-    "未滿 18": rawAgeMap["未滿 18"] ?? rawAgeMap["<18"] ?? 0,
-    "45 以上": rawAgeMap["45 以上"] ?? rawAgeMap["45+"] ?? 0,
-  };
-  const ageData = AGE_ORDER.map((label) => ({
-    age: label,
-    count: normalizedAgeMap[label] ?? 0,
-  }));
+  // 2. 年齡層長條圖資料（自動相容 birthyear 西元整數與分組區間，嚴格依照固定順序）
+  const ageData = buildAgeData(stats);
 
   // 3. 國家 / 地區橫向長條圖資料（人數由多到少排序，OTHERS 轉「其他」）
   const countryMap = toCountMap(stats?.countries, ["country", "code", "key", "name"]);
