@@ -1,6 +1,7 @@
 import { Server } from "socket.io";
 import { prisma } from "../lib/prisma.js";
 import { getUserFromToken, isBanned } from "../middleware/auth.js";
+import { isSubscribed } from "../lib/subscriptions.js";
 
 export let io;
 export const streamRoom = (id) => `stream:${id}`;
@@ -14,7 +15,7 @@ export function toChatDTO(m, { badges = [], nameColor = null } = {}) {
 }
 
 async function getChatRewards(userId, stream) {
-  const [msgCount, donationAgg, loyalty] = await Promise.all([
+  const [msgCount, donationAgg, loyalty, subscribed] = await Promise.all([
     prisma.chatMessage.count({
       where: { streamId: stream.id, userId },
     }),
@@ -25,6 +26,7 @@ async function getChatRewards(userId, stream) {
     prisma.loyaltyPoint.findUnique({
       where: { userId_streamerId: { userId, streamerId: stream.hostId } },
     }),
+    isSubscribed(userId, stream.hostId),
   ]);
 
   const points = loyalty?.points ?? 0;
@@ -34,6 +36,7 @@ async function getChatRewards(userId, stream) {
   if (msgCount >= 10) badges.push("ACTIVE");
   if (donated >= 100) badges.push("SUPPORTER");
   if (points >= 500) badges.push("LOYAL");
+  if (subscribed) badges.push("SUBSCRIBER");
 
   const nameColor = points >= 100 ? "#e67e22" : null;
   return { badges, nameColor };

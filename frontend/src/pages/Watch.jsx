@@ -7,6 +7,7 @@ import { useAuth } from "../auth/AuthContext";
 import StageView from "../components/StageView";
 import ChatBox from "../components/ChatBox";
 import DonationOverlay from "../components/DonationOverlay";
+import SubscribeButton from "../components/SubscribeButton";
 import PollCard from "../components/PollCard";
 
 export default function Watch() {
@@ -168,6 +169,9 @@ export default function Watch() {
             <div className="watch-host-info">
               <span>主播：</span>
               <span className="watch-host-name">{stream.host.displayName}</span>
+
+              {/* 6-1-5 訂閱按鈕 */}
+              <SubscribeButton streamerId={stream.host.id} />
 
               {/* 4-18 打賞按鈕與面板 */}
               <div style={{ position: "relative", display: "inline-block", marginLeft: "12px" }}>
