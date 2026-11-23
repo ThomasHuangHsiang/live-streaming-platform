@@ -46,7 +46,7 @@ export default function Admin() {
 
   if (loading) return <div className="profile-loading">載入中…</div>;
 
-  // 權限檢查：非管理員顯示「沒有權限」 
+  // 權限檢查：非管理員顯示「沒有權限」
   if (!user || user.role !== "ADMIN") {
     return (
       <div className="admin-no-permission">
@@ -56,7 +56,7 @@ export default function Admin() {
     );
   }
 
-  // 1. 強制關台 
+  // 1. 強制關台
   async function handleTerminate(streamId) {
     if (!window.confirm("確定要關台嗎？")) return;
     try {
@@ -67,7 +67,7 @@ export default function Admin() {
     }
   }
 
-  // 2. 停權 7 天 / 解除停權 
+  // 2. 停權 7 天 / 解除停權
   async function handleBan(userId) {
     if (!window.confirm("確定要將此使用者停權 7 天嗎？")) return;
     try {
@@ -90,14 +90,14 @@ export default function Admin() {
     }
   }
 
-  // 3. 處理檢舉（駁回 / 停權） 
+  // 3. 處理檢舉（駁回 / 停權）
   async function handleResolveReport(reportId, action) {
     if (action === "BAN" && !window.confirm("確定要將被檢舉人停權嗎？")) return;
     try {
       await api(`/admin/reports/${reportId}/resolve`, {
         method: "POST",
-        body: { action }, // 依後端實作，通常為 "DISMISS" 或 "BAN"
-      }); 
+        body: { action }, // 對應後端 z.enum(["DISMISS", "BAN"])
+      });
       loadTabData("reports");
     } catch (err) {
       alert(err.message);
@@ -138,29 +138,29 @@ export default function Admin() {
 
       {busy && <p className="muted-text">資料更新中…</p>}
 
-      {/* 分頁 1：總覽（四張數字卡）  */}
+      {/* 分頁 1：總覽（對應後端 usersTotal / liveNow / streamsToday / reportsOpen） */}
       {tab === "overview" && overview && (
         <div className="overview-grid">
           <div className="stat-card">
             <span className="stat-label">註冊人數</span>
-            <strong className="stat-value">{overview.totalUsers ?? overview.usersCount ?? 0}</strong> 
+            <strong className="stat-value">{overview.usersTotal ?? 0}</strong>
           </div>
           <div className="stat-card">
             <span className="stat-label">直播中</span>
-            <strong className="stat-value highlight-live">{overview.liveStreams ?? overview.liveCount ?? 0}</strong> 
+            <strong className="stat-value highlight-live">{overview.liveNow ?? 0}</strong>
           </div>
           <div className="stat-card">
             <span className="stat-label">今日直播</span>
-            <strong className="stat-value">{overview.todayStreams ?? overview.todayCount ?? 0}</strong> 
+            <strong className="stat-value">{overview.streamsToday ?? 0}</strong>
           </div>
           <div className="stat-card">
             <span className="stat-label">待處理檢舉</span>
-            <strong className="stat-value highlight-warn">{overview.pendingReports ?? overview.reportsCount ?? 0}</strong> 
+            <strong className="stat-value highlight-warn">{overview.reportsOpen ?? 0}</strong>
           </div>
         </div>
       )}
 
-      {/* 分頁 2：直播中  */}
+      {/* 分頁 2：直播中 */}
       {tab === "streams" && (
         <div className="admin-table-wrapper">
           <table className="admin-table">
@@ -191,7 +191,7 @@ export default function Admin() {
                         onClick={() => handleTerminate(s.id)}
                       >
                         強制關台
-                      </button> 
+                      </button>
                     </td>
                   </tr>
                 ))
@@ -201,7 +201,7 @@ export default function Admin() {
         </div>
       )}
 
-      {/* 分頁 3：使用者  */}
+      {/* 分頁 3：使用者 */}
       {tab === "users" && (
         <div>
           <form
@@ -267,7 +267,7 @@ export default function Admin() {
                             >
                               停權 7 天
                             </button>
-                          )} 
+                          )}
                         </td>
                       </tr>
                     );
@@ -279,7 +279,7 @@ export default function Admin() {
         </div>
       )}
 
-      {/* 分頁 4：檢舉  */}
+      {/* 分頁 4：檢舉（對應後端 toReportDTO 的 r.reporter 與 r.target） */}
       {tab === "reports" && (
         <div className="admin-table-wrapper">
           <table className="admin-table">
@@ -300,7 +300,7 @@ export default function Admin() {
                 reports.map((r) => (
                   <tr key={r.id}>
                     <td>{r.reporter?.displayName || r.reporter?.username}</td>
-                    <td>{r.targetUser?.displayName || r.reportedUser?.displayName || r.targetUsername}</td>
+                    <td>{r.target?.displayName || r.target?.username}</td>
                     <td>{r.reason}</td>
                     <td className="action-cell">
                       <button
@@ -314,7 +314,7 @@ export default function Admin() {
                         onClick={() => handleResolveReport(r.id, "BAN")}
                       >
                         停權
-                      </button> 
+                      </button>
                     </td>
                   </tr>
                 ))
