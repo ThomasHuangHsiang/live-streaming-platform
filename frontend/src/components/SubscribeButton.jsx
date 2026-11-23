@@ -18,7 +18,7 @@ export default function SubscribeButton({ streamerId }) {
     load().catch((e) => setError(e.message));
   }, [streamerId, user?.id]);
 
-  if (!info) return null;
+  if (!info) return error ? <p className="error-message">{error}</p> : null;
   const isSelf = user?.id === streamerId;
 
   async function subscribe() {
