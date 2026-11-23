@@ -6,6 +6,8 @@ import { socket } from "../socket";
 import { useAuth } from "../auth/AuthContext";
 import StageView from "../components/StageView";
 import ChatBox from "../components/ChatBox";
+import DonationOverlay from "../components/DonationOverlay";
+import PollCard from "../components/PollCard";
 
 export default function Studio() {
   const { user, loading } = useAuth();
@@ -17,7 +19,7 @@ export default function Studio() {
 
   const [title, setTitle] = useState("");
   const [live, setLive] = useState(guestData);
-  const [checking, setChecking] = useState(true); // [新增] 檢查是否已有進行中直播的載入狀態
+  const [checking, setChecking] = useState(true);
   const [ended, setEnded] = useState(false);
   const [error, setError] = useState("");
 
@@ -26,10 +28,17 @@ export default function Studio() {
   const [inviteMsg, setInviteMsg] = useState("");
   const [costreamers, setCostreamers] = useState(guestData?.stream?.costreamers || []);
 
+  // 4-20 發起投票表單狀態（僅原主播使用）
+  const [pollQuestion, setPollQuestion] = useState("");
+  const [pollOptions, setPollOptions] = useState(["", ""]);
+  const [pollDuration, setPollDuration] = useState(60);
+  const [pollMsg, setPollMsg] = useState("");
+  const [creatingPoll, setCreatingPoll] = useState(false);
+
   const isGuest = Boolean(guestData);
   const streamId = live?.stream?.id;
 
-  // [新增] 進到開播頁時，先問後端：我是不是已經在直播？
+  // 進到開播頁時，先問後端：我是不是已經在直播？
   useEffect(() => {
     if (!user) return;
     if (guestData) {
@@ -101,7 +110,7 @@ export default function Studio() {
 
   if (loading) return <div className="profile-loading">載入中…</div>;
   if (!user) return <Navigate to="/login" />;
-  if (checking) return <div className="profile-loading">載入中…</div>; // [新增] 等待後端確認直播狀態
+  if (checking) return <div className="profile-loading">載入中…</div>;
 
   // 原主播開播
   async function start() {
@@ -152,6 +161,52 @@ export default function Studio() {
       });
     } catch (err) {
       setError(err.message);
+    }
+  }
+
+  // 4-20 新增／刪除／修改投票選項
+  function addPollOption() {
+    if (pollOptions.length < 4) setPollOptions([...pollOptions, ""]);
+  }
+
+  function removePollOption(index) {
+    if (pollOptions.length > 2) {
+      setPollOptions(pollOptions.filter((_, idx) => idx !== index));
+    }
+  }
+
+  function updatePollOption(index, value) {
+    setPollOptions(pollOptions.map((opt, idx) => (idx === index ? value : opt)));
+  }
+
+  // 4-20 送出建立投票
+  async function handleCreatePoll(e) {
+    e.preventDefault();
+    const cleanQuestion = pollQuestion.trim();
+    const cleanOptions = pollOptions.map((o) => o.trim()).filter(Boolean);
+    if (!cleanQuestion || cleanOptions.length < 2) {
+      setPollMsg("❌ 請輸入題目與至少 2 個選項");
+      return;
+    }
+
+    setCreatingPoll(true);
+    setPollMsg("");
+    try {
+      await api(`/streams/${streamId}/polls`, {
+        method: "POST",
+        body: {
+          question: cleanQuestion,
+          options: cleanOptions,
+          durationSec: pollDuration,
+        },
+      });
+      setPollQuestion("");
+      setPollOptions(["", ""]);
+      setPollMsg("✅ 投票已發起！");
+    } catch (err) {
+      setPollMsg(`❌ ${err.message || "發起投票失敗"}`);
+    } finally {
+      setCreatingPoll(false);
     }
   }
 
@@ -233,13 +288,92 @@ export default function Studio() {
                 else setError("與直播伺服器斷線了");
               }}
             >
-              <StageView />
+              <StageView>
+                <DonationOverlay streamId={Number(stream.id)} />
+              </StageView>
               <ControlBar controls={{ camera: true, microphone: true, screenShare: false, leave: false }} />
               <RoomAudioRenderer />
             </LiveKitRoom>
           </div>
 
           {error && <p className="error-message">{error}</p>}
+
+          {/* 原主播專屬：發起投票表單 */}
+          {!isGuest && (
+            <div className="costream-panel">
+              <h3 className="costream-panel-title">📊 發起即時投票</h3>
+              <form className="poll-create-form" onSubmit={handleCreatePoll}>
+                <input
+                  className="chat-input-field"
+                  placeholder="輸入投票題目（例如：下一場玩什麼？）"
+                  value={pollQuestion}
+                  onChange={(e) => setPollQuestion(e.target.value)}
+                  maxLength={100}
+                  required
+                />
+
+                <div className="poll-create-options">
+                  {pollOptions.map((opt, idx) => (
+                    <div key={idx} className="poll-option-input-row">
+                      <input
+                        className="chat-input-field"
+                        placeholder={`選項 ${idx + 1}`}
+                        value={opt}
+                        onChange={(e) => updatePollOption(idx, e.target.value)}
+                        maxLength={50}
+                        required
+                      />
+                      {pollOptions.length > 2 && (
+                        <button
+                          type="button"
+                          className="btn-poll-opt-remove"
+                          onClick={() => removePollOption(idx)}
+                          title="刪除選項"
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                <div className="poll-create-footer">
+                  {pollOptions.length < 4 && (
+                    <button
+                      type="button"
+                      className="btn-admin-secondary"
+                      onClick={addPollOption}
+                    >
+                      + 新增選項
+                    </button>
+                  )}
+
+                  <div className="poll-duration-group">
+                    <span>時間：</span>
+                    {[30, 60, 120].map((sec) => (
+                      <button
+                        key={sec}
+                        type="button"
+                        className={`donate-amt-btn ${pollDuration === sec ? "active" : ""}`}
+                        onClick={() => setPollDuration(sec)}
+                      >
+                        {sec} 秒
+                      </button>
+                    ))}
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="chat-btn-send"
+                    disabled={creatingPoll || !pollQuestion.trim()}
+                  >
+                    {creatingPoll ? "發起中..." : "發起投票"}
+                  </button>
+                </div>
+              </form>
+              {pollMsg && <p className="invite-feedback">{pollMsg}</p>}
+            </div>
+          )}
 
           {/* 原主播專屬：邀請同台與同台名單管理面板 */}
           {!isGuest && (
@@ -285,8 +419,9 @@ export default function Studio() {
           )}
         </section>
 
-        {/* 右側聊天室 */}
+        {/* 右側投票卡片與聊天室 */}
         <div className="studio-chat-animated">
+          <PollCard streamId={Number(stream.id)} isHost={!isGuest} />
           <ChatBox streamId={stream.id} />
         </div>
       </div>
