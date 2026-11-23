@@ -87,9 +87,11 @@ model User {
   pollVotes         PollVote[]
   donationsSent     Donation[]       @relation("DonationsSent")
   donationsReceived Donation[]       @relation("DonationsReceived")
-  subPerks      String         @default("") @db.VarChar(200)
-  subscriptions Subscription[] @relation("SubscriptionsMade")
-  subscribers   Subscription[] @relation("SubscriptionsReceived")
+  subPerks          String           @default("") @db.VarChar(200)
+  subscriptions     Subscription[]   @relation("SubscriptionsMade")
+  subscribers       Subscription[]   @relation("SubscriptionsReceived")
+  loyaltyPointsEarned   LoyaltyPoint[] @relation("LoyaltyPointsEarned")
+  loyaltyPointsReceived LoyaltyPoint[] @relation("LoyaltyPointsReceived")
 }
 
 model Stream {
@@ -185,6 +187,17 @@ model Subscription {
   streamer   User     @relation("SubscriptionsReceived", fields: [streamerId], references: [id])
   expiresAt  DateTime
   createdAt  DateTime @default(now())
+
+  @@unique([userId, streamerId])
+}
+
+model LoyaltyPoint {
+  id         Int  @id @default(autoincrement())
+  userId     Int
+  user       User @relation("LoyaltyPointsEarned", fields: [userId], references: [id])
+  streamerId Int
+  streamer   User @relation("LoyaltyPointsReceived", fields: [streamerId], references: [id])
+  points     Int  @default(0)
 
   @@unique([userId, streamerId])
 }
