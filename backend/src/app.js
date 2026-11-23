@@ -10,7 +10,7 @@ import inviteRoutes from "./routes/invites.js";   // 加在其他 import 旁邊
 import reportRoutes from "./routes/reports.js";
 import adminRoutes from "./routes/admin.js";
 import pollRoutes from "./routes/polls.js";
-import subscriptionRoutes from "./routes/subscriptions.js";
+import channelRoutes from "./routes/channels.js";
 
 
 export const app = express();
@@ -27,6 +27,5 @@ app.use("/api/invites", inviteRoutes);            // 加在 app.use("/api/stream
 app.use("/api/reports", reportRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/polls", pollRoutes);
-app.use("/api/subscriptions", subscriptionRoutes);
-
+app.use("/api/channels", channelRoutes);
 app.use(errorHandler);   // 一定放最後
