@@ -6,11 +6,37 @@ export let io;
 export const streamRoom = (id) => `stream:${id}`;
 export const viewerCount = (id) => io?.sockets.adapter.rooms.get(streamRoom(id))?.size ?? 0;
 
-export function toChatDTO(m) {
+export function toChatDTO(m, { badges = [], nameColor = null } = {}) {
   return {
     id: m.id, streamId: m.streamId, text: m.text, createdAt: m.createdAt,
-    user: { id: m.user.id, displayName: m.user.displayName, badges: [], nameColor: null },
+    user: { id: m.user.id, displayName: m.user.displayName, badges, nameColor },
   };
+}
+
+async function getChatRewards(userId, stream) {
+  const [msgCount, donationAgg, loyalty] = await Promise.all([
+    prisma.chatMessage.count({
+      where: { streamId: stream.id, userId },
+    }),
+    prisma.donation.aggregate({
+      where: { fromUserId: userId, toUserId: stream.hostId },
+      _sum: { amount: true },
+    }),
+    prisma.loyaltyPoint.findUnique({
+      where: { userId_streamerId: { userId, streamerId: stream.hostId } },
+    }),
+  ]);
+
+  const points = loyalty?.points ?? 0;
+  const donated = donationAgg._sum.amount ?? 0;
+
+  const badges = [];
+  if (msgCount >= 10) badges.push("ACTIVE");
+  if (donated >= 100) badges.push("SUPPORTER");
+  if (points >= 500) badges.push("LOYAL");
+
+  const nameColor = points >= 100 ? "#e67e22" : null;
+  return { badges, nameColor };
 }
 
 function broadcastViewers(streamId) {
@@ -47,7 +73,7 @@ export function initSocket(server) {
       const rows = await prisma.chatMessage.findMany({
         where: { streamId }, orderBy: { id: "desc" }, take: 50, include: { user: true },
       });
-      socket.emit("chat:history", { streamId, messages: rows.reverse().map(toChatDTO) });
+      socket.emit("chat:history", { streamId, messages: rows.reverse().map((m) => toChatDTO(m)) });
       broadcastViewers(streamId);
     }));
 
@@ -75,7 +101,7 @@ export function initSocket(server) {
       const msg = await prisma.chatMessage.create({
         data: { streamId: stream.id, userId: user.id, text }, include: { user: true },
       });
-      io.to(streamRoom(stream.id)).emit("chat:message", toChatDTO(msg));
+      io.to(streamRoom(stream.id)).emit("chat:message", toChatDTO(msg, rewards));
     }));
 
     // 斷線時更新他所在直播間的人數
