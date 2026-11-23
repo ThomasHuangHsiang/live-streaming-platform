@@ -10,7 +10,7 @@ import DonationOverlay from "../components/DonationOverlay";
 import PollCard from "../components/PollCard";
 
 export default function Studio() {
-  const { user, loading } = useAuth();
+  const { user, setUser, loading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -74,13 +74,26 @@ export default function Studio() {
     }
   }, [guestData]);
 
-  // 監聽同台主播列表更新與直播結束事件
+  // 監聽同台主播列表更新、打賞入帳與直播結束事件
   useEffect(() => {
     if (!streamId) return;
 
     const onCostreamUpdated = (data) => {
       if (!data.streamId || data.streamId === streamId) {
         setCostreamers(data.costreamers || []);
+      }
+    };
+
+    const onDonationNew = (data) => {
+      if ((!data?.streamId || Number(data.streamId) === Number(streamId)) && !isGuest) {
+        api("/me")
+          .then((res) => {
+            const updated = res?.user || res;
+            if (updated && typeof updated.coins === "number") {
+              setUser((prev) => (prev ? { ...prev, ...updated } : updated));
+            }
+          })
+          .catch(() => {});
       }
     };
 
@@ -92,13 +105,15 @@ export default function Studio() {
     };
 
     socket.on("costream:updated", onCostreamUpdated);
+    socket.on("donation:new", onDonationNew);
     socket.on("stream:ended", onStreamEnded);
 
     return () => {
       socket.off("costream:updated", onCostreamUpdated);
+      socket.off("donation:new", onDonationNew);
       socket.off("stream:ended", onStreamEnded);
     };
-  }, [streamId, isGuest, navigate]);
+  }, [streamId, isGuest, navigate, setUser]);
 
   // 直播中關閉分頁或重新整理時，跳出瀏覽器確認視窗
   useEffect(() => {
@@ -422,7 +437,7 @@ export default function Studio() {
         {/* 右側投票卡片與聊天室 */}
         <div className="studio-chat-animated">
           <PollCard streamId={Number(stream.id)} isHost={!isGuest} />
-          <ChatBox streamId={stream.id} />
+          <ChatBox streamId={Number(stream.id)} />
         </div>
       </div>
     </div>
