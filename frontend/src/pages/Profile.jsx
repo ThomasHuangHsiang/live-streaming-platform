@@ -88,9 +88,15 @@ export default function Profile() {
             <span className="live-text">
               <span className="live-dot"></span> 直播中：{liveStream.title}
             </span>
-            <Link to={`/live/${liveStream.id}`} className="btn-enter-live">
-              進入直播間
-            </Link>
+            {user && (user.username === profile?.username || Number(user.id) === Number(profile?.id)) ? (
+              <Link to="/studio" className="btn-enter-live">
+                回到控制台
+              </Link>
+            ) : (
+              <Link to={`/live/${liveStream.id}`} className="btn-enter-live">
+                進入直播間
+              </Link>
+            )}
           </div>
         )}
 
