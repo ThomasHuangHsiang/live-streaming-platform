@@ -7,6 +7,7 @@ import { useAuth } from "../auth/AuthContext";
 import StageView from "../components/StageView";
 import ChatBox from "../components/ChatBox";
 import DonationOverlay from "../components/DonationOverlay";
+import PollCard from "../components/PollCard";
 
 export default function Watch() {
   const id = Number(useParams().streamId);
@@ -280,8 +281,9 @@ export default function Watch() {
           </div>
         </section>
 
-        {/* 右側聊天室（沿用 Studio 同款 slideInRight 滑入動畫） */}
+        {/* 右側投票卡片與聊天室 */}
         <div className="studio-chat-animated">
+          <PollCard streamId={id} />
           <ChatBox streamId={id} />
         </div>
       </div>
