@@ -2,6 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { socket } from "../socket";
 import { useAuth } from "../auth/AuthContext";
 
+const BADGE_MAP = {
+  ACTIVE: { label: "活躍", className: "badge-active" },
+  SUPPORTER: { label: "贊助", className: "badge-supporter" },
+  LOYAL: { label: "鐵粉", className: "badge-loyal" },
+};
+
 export default function ChatBox({ streamId }) {
   const { user } = useAuth();
   const [messages, setMessages] = useState([]);
@@ -64,6 +70,15 @@ export default function ChatBox({ streamId }) {
       <ul className="chat-message-list" ref={listRef}>
         {messages.map((m) => (
           <li key={m.id} className="chat-message-item">
+            {m.user.badges?.map((badge) => {
+              const info = BADGE_MAP[badge];
+              if (!info) return null;
+              return (
+                <span key={badge} className={`chat-badge ${info.className}`}>
+                  {info.label}
+                </span>
+              );
+            })}
             <span
               className="chat-user-name"
               style={{ color: m.user.nameColor ?? undefined }}
