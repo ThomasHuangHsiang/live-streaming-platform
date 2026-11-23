@@ -6,6 +6,7 @@ const BADGE_MAP = {
   ACTIVE: { label: "活躍", className: "badge-active" },
   SUPPORTER: { label: "贊助", className: "badge-supporter" },
   LOYAL: { label: "鐵粉", className: "badge-loyal" },
+  SUBSCRIBER: { label: "訂閱", className: "badge-subscriber" },
 };
 
 export default function ChatBox({ streamId }) {

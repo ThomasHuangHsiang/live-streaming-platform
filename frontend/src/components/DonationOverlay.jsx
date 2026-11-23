@@ -7,8 +7,16 @@ export default function DonationOverlay({ streamId }) {
 
   useEffect(() => {
     const onDonation = (d) => d.streamId === streamId && setQueue((q) => [...q, d]);
+    // 6-1-5 訂閱通知也排進同一個隊伍
+    const onSub = (d) =>
+      d.streamId === streamId &&
+      setQueue((q) => [...q, { id: `sub-${Date.now()}`, from: d.from, amount: 0, isSub: true }]);
     socket.on("donation:new", onDonation);
-    return () => socket.off("donation:new", onDonation);
+    socket.on("subscription:new", onSub);
+    return () => {
+      socket.off("donation:new", onDonation);
+      socket.off("subscription:new", onSub);
+    };
   }, [streamId]);
 
   // 每個動畫播 4 秒，接著播下一個
@@ -19,6 +27,13 @@ export default function DonationOverlay({ streamId }) {
   }, [current?.id]);
 
   if (!current) return null;
+  if (current.isSub) {
+    return (
+      <div key={current.id} className="donation-pop sub">
+        ⭐ <strong>{current.from.displayName}</strong> 訂閱了！
+      </div>
+    );
+  }
   const level = current.amount >= 500 ? "big" : current.amount >= 100 ? "mid" : "small";
   return (
     <div key={current.id} className={`donation-pop ${level}`}>

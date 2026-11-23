@@ -1833,3 +1833,29 @@
   color: #64748b;
   font-size: 0.8rem;
 }
+
+/* --- 6-1-5 訂閱整合 --- */
+/* 聊天室「訂閱」徽章：平台主色 */
+.badge-subscriber {
+  background: #6366f1;
+  color: #ffffff;
+}
+
+/* 觀看頁頂部：訂閱按鈕跟打賞按鈕排在同一行 */
+.watch-host-info .subscribe-box {
+  margin-top: 0;
+  margin-left: 12px;
+  flex-wrap: nowrap;
+}
+
+/* 觀看頁不顯示福利文字，避免頂部資訊欄被撐高（個人頁才顯示） */
+.watch-host-info .subscribe-perks {
+  display: none;
+}
+
+/* 訂閱通知動畫：沿用 .donation-pop 的位置與動畫，換成主色 */
+.donation-pop.sub {
+  background: linear-gradient(90deg, #6366f1, #8b5cf6);
+  color: #ffffff;
+  font-size: 1.1rem;
+}
