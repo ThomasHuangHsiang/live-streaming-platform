@@ -9,6 +9,7 @@ import Profile from "./pages/Profile";
 import Studio from "./pages/Studio";
 import Watch from "./pages/Watch";
 import Admin from "./pages/Admin";
+import Dashboard from "./pages/Dashboard";
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
             <Route path="/studio" element={<Studio />} />
             <Route path="/live/:streamId" element={<Watch />} />
             <Route path="/admin" element={<Admin />} />
+            <Route path="/dashboard" element={<Dashboard />} />
           </Routes>
         </main>
       </BrowserRouter>

@@ -50,6 +50,10 @@ export default function Navbar() {
               </Link>
             )}
 
+            <Link to="/dashboard" className="nav-item">
+              📊 我的數據
+            </Link>
+
             <span className="nav-item coins" title="目前虛擬幣">
               💰 {user.coins ?? 0}
             </span>
