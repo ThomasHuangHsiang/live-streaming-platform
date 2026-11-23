@@ -87,6 +87,9 @@ model User {
   pollVotes         PollVote[]
   donationsSent     Donation[]       @relation("DonationsSent")
   donationsReceived Donation[]       @relation("DonationsReceived")
+  subPerks          String           @default("") @db.VarChar(200)
+  subscriptions     Subscription[]   @relation("SubscriptionsMade")
+  subscribers       Subscription[]   @relation("SubscriptionsReceived")
 }
 
 model Stream {
@@ -172,4 +175,16 @@ model Donation {
   createdAt  DateTime @default(now())
 
   @@index([streamId, createdAt])
+}
+
+model Subscription {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  user       User     @relation("SubscriptionsMade", fields: [userId], references: [id])
+  streamerId Int
+  streamer   User     @relation("SubscriptionsReceived", fields: [streamerId], references: [id])
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, streamerId])
 }
