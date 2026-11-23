@@ -67,9 +67,34 @@ router.post("/:id/invites", requireAuth, async (req, res) => {
   const existing = await prisma.coStreamInvite.findFirst({
     where: { streamId: stream.id, toUserId: target.id, status: { in: ["PENDING", "ACCEPTED"] } },
   });
-  if (existing) {
+  /*if (existing) {
     throw new ApiError(409, "ALREADY_INVITED",
       existing.status === "PENDING" ? "已經邀請過了，等對方回覆中" : "對方已經在台上了");
+  }*/
+ if (existing) {
+    if (existing.status === "PENDING") {
+      throw new ApiError(409, "ALREADY_INVITED", "已經邀請過了，等對方回覆中");
+    }
+
+    // status 是 ACCEPTED：問 LiveKit 對方是不是真的還在房間裡
+    let isStillInRoom = false;
+    try {
+      const participants = await roomService().listParticipants(roomName(stream.id));
+      isStillInRoom = participants.some((p) => p.identity === `user-${target.id}`);
+    } catch {
+      // 房間不存在時代表對方一定不在台上
+    }
+
+    if (isStillInRoom) {
+      throw new ApiError(409, "ALREADY_INVITED", "對方已經在台上了");
+    }
+
+    // 對方已經離開房間了：把舊邀請改成 REMOVED，接著往下發新邀請
+    await prisma.coStreamInvite.update({
+      where: { id: existing.id },
+      data: { status: "REMOVED" },
+    });
+    await broadcastCostreamers(stream.id);
   }
 
   // 4. 存一筆邀請
