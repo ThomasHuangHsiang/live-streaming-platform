@@ -4,7 +4,7 @@
 POST {{base}}/auth/register
 Content-Type: application/json
 
-{ "username": "thomas", "password": "123456", "displayName": "偉翔",
+{ "username": "123", "password": "123456", "displayName": "11",
   "gender": "MALE", "birthYear": 2003, "country": "TW" }
 
 ### 登入
@@ -46,7 +46,7 @@ Content-Type: application/json
 POST {{base}}/auth/login
 Content-Type: application/json
 
-{ "username": "aa123456", "password": "aa123456" }
+{ "username": "123", "password": "123456" }
 
 ### B 接受邀請（數字換成第 2 步回傳的邀請 id）
 POST {{base}}/invites/{{invite.response.body.$.id}}/accept
@@ -237,3 +237,22 @@ Content-Type: application/json
 ### 5. 查 viewer1 的粉絲統計（未滿 5 人）
 GET {{base}}/me/fan-stats?days=30
 Authorization: Bearer {{loginViewer1.response.body.$.token}}
+
+### A 看 B 的訂閱資訊（B的id 換成數字）
+GET {{base}}/subscriptions/2
+Authorization: Bearer {{loginA.response.body.$.token}}
+
+### A 訂閱 B
+POST {{base}}/subscriptions/2
+Authorization: Bearer {{loginA.response.body.$.token}}
+
+### A 訂閱了誰
+GET {{base}}/subscriptions
+Authorization: Bearer {{loginA.response.body.$.token}}
+
+### B 設定福利
+PATCH {{base}}/subscriptions/perks
+Authorization: Bearer {{loginB.response.body.$.token}}
+Content-Type: application/json
+
+{ "perks": "訂閱者可以點歌" }
