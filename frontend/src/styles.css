@@ -1725,3 +1725,111 @@
   background: #ec4899;
   color: #ffffff;
 }
+
+/* --- 6-1 付費訂閱 --- */
+/* 個人頁頂部的訂閱區塊 */
+.subscribe-box {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* 訂閱者人數膠囊（同 .chat-viewers-badge） */
+.subscribe-count {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #1e293b;
+  border: 1px solid #334155;
+  padding: 4px 10px;
+  border-radius: 20px;
+  color: #cbd5e1;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* 訂閱按鈕（同 .chat-btn-send） */
+.btn-subscribe {
+  background-color: #6366f1;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-subscribe:hover:not(:disabled) {
+  background-color: #4f46e5;
+}
+
+.btn-subscribe:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 已訂閱時的「續訂」（同 .btn-edit-toggle） */
+.btn-subscribe.renew {
+  background-color: #2d3748;
+  color: #e2e8f0;
+  border: 1px solid #4a5568;
+}
+
+.btn-subscribe.renew:hover:not(:disabled) {
+  background-color: #4a5568;
+  color: #ffffff;
+}
+
+.subscribe-status {
+  color: #94a3b8;
+  font-size: 0.85rem;
+}
+
+.subscribe-login {
+  color: #818cf8;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.subscribe-login:hover {
+  text-decoration: underline;
+}
+
+.subscribe-perks {
+  flex-basis: 100%;
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.85rem;
+}
+
+/* 錯誤訊息沿用 .error-message，只讓它自己佔一整行 */
+.subscribe-box .error-message {
+  flex-basis: 100%;
+}
+
+/* 福利編輯面板：沿用 .edit-form-textarea / .form-actions / .btn-submit，只補對齊 */
+.perks-actions {
+  align-items: center;
+}
+
+.perks-actions .btn-submit {
+  margin-top: 0;
+  padding: 8px 18px;
+  font-size: 0.9rem;
+}
+
+.perks-saved {
+  color: #4ade80;
+  font-size: 0.85rem;
+}
+
+.perks-hint {
+  margin-left: auto;
+  color: #64748b;
+  font-size: 0.8rem;
+}
