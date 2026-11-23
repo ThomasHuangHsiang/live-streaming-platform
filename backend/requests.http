@@ -92,3 +92,148 @@ Authorization: Bearer {{loginB.response.body.$.token}}
 ### 一般帳號打管理員 API（應該 403）
 GET {{base}}/admin/overview
 Authorization: Bearer {{loginA.response.body.$.token}}
+### 0-1. 註冊測試帳號（如果已經記得 User 表裡兩個帳號的密碼，這兩步可跳過）
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "host_test",
+  "password": "password123",
+  "displayName": "測試主播",
+  "gender": "MALE",
+  "birthYear": 2003,
+  "country": "TW"
+}
+
+### 0-2. 註冊觀眾帳號
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "viewer_test",
+  "password": "password123",
+  "displayName": "測試觀眾",
+  "gender": "FEMALE",
+  "birthYear": 2004,
+  "country": "TW"
+}
+
+### 1. 主播登入（若用原本的帳號，把 username/password 換掉）
+# @name loginHost
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "username": "host_test", "password": "password123" }
+
+### 2. 觀眾登入
+# @name loginViewer
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "username": "viewer_test", "password": "password123" }
+
+### 3. 主播開播（會自動記下新的 stream.id）
+# @name startStream
+POST {{base}}/streams
+Authorization: Bearer {{loginHost.response.body.$.token}}
+Content-Type: application/json
+
+{ "title": "3-14 與 3-15 測試台" }
+
+# ================= 3-14 打賞測試 =================
+
+### 4. 觀眾正常打賞（預期：201，coins 變 900）
+POST {{base}}/streams/{{startStream.response.body.$.stream.id}}/donations
+Authorization: Bearer {{loginViewer.response.body.$.token}}
+Content-Type: application/json
+
+{ "amount": 100, "message": "主播加油！" }
+
+### 5. 主播打賞自己（預期：400 VALIDATION_ERROR）
+POST {{base}}/streams/{{startStream.response.body.$.stream.id}}/donations
+Authorization: Bearer {{loginHost.response.body.$.token}}
+Content-Type: application/json
+
+{ "amount": 100, "message": "自己抖自己" }
+
+### 6. 餘額不足（剩 900 卻打賞 1500，預期：400 INSUFFICIENT_COINS）
+POST {{base}}/streams/{{startStream.response.body.$.stream.id}}/donations
+Authorization: Bearer {{loginViewer.response.body.$.token}}
+Content-Type: application/json
+
+{ "amount": 1500, "message": "大額測試" }
+
+# ================= 3-15 即時投票測試 =================
+
+### 7. 主播發起投票（設 15 秒方便測自動結束，預期：201）
+# @name createPoll
+POST {{base}}/streams/{{startStream.response.body.$.stream.id}}/polls
+Authorization: Bearer {{loginHost.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "question": "下一場玩什麼？",
+  "options": ["快打", "解謎"],
+  "durationSec": 15
+}
+
+### 8. 觀眾投票（第一次按預期：200 且 counts=[1,0]；馬上再按一次預期：409 ALREADY_VOTED）
+POST {{base}}/polls/{{createPoll.response.body.$.id}}/vote
+Authorization: Bearer {{loginViewer.response.body.$.token}}
+Content-Type: application/json
+
+{ "optionIndex": 0 }
+
+### 9. 查目前進行中的投票（15 秒內按會看到 myVote: 0；等 15 秒後再按會回傳 null）
+GET {{base}}/streams/{{startStream.response.body.$.stream.id}}/polls/active
+Authorization: Bearer {{loginViewer.response.body.$.token}}
+
+### 10. 測提早結束（先重按一次第 7 步開新投票，再按這步，預期：200 且 status="CLOSED"）
+POST {{base}}/polls/{{createPoll.response.body.$.id}}/close
+Authorization: Bearer {{loginHost.response.body.$.token}}
+
+### 11. 收尾：關閉測試直播
+POST {{base}}/streams/{{startStream.response.body.$.stream.id}}/end
+Authorization: Bearer {{loginHost.response.body.$.token}}
+
+### 3-16 測試：查最近 30 天粉絲統計
+GET {{base}}/me/fan-stats?days=30
+Authorization: Bearer {{loginHost.response.body.$.token}}
+
+### 3-16 測試：查最近 7 天粉絲統計
+GET {{base}}/me/fan-stats?days=7
+Authorization: Bearer {{loginHost.response.body.$.token}}
+
+# ================= 3-16 粉絲類型統計測試 =================
+
+### 1. 用 streamer1 登入（先按這個拿主播 token）
+# @name loginStreamer1
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "streamer1",
+  "password": "123456"
+}
+
+### 2. 查 streamer1 最近 30 天統計
+GET {{base}}/me/fan-stats?days=30
+Authorization: Bearer {{loginStreamer1.response.body.$.token}}
+
+### 3. 查 streamer1 最近 7 天統計
+GET {{base}}/me/fan-stats?days=7
+Authorization: Bearer {{loginStreamer1.response.body.$.token}}
+
+### 4. 用 viewer1 登入（拿沒開過台的帳號 token）
+# @name loginViewer1
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "viewer1",
+  "password": "123456"
+}
+
+### 5. 查 viewer1 的粉絲統計（未滿 5 人）
+GET {{base}}/me/fan-stats?days=30
+Authorization: Bearer {{loginViewer1.response.body.$.token}}
