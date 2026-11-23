@@ -107,7 +107,7 @@ export default function Admin() {
   return (
     <div className="admin-container">
       <div className="admin-header">
-        <h1>🛡️ 平台管理後台</h1>
+        <h1 style={{ color: "#6366f1" }}>🛡️ 平台管理後台</h1>
         <div className="admin-tabs">
           <button
             className={`admin-tab-btn ${tab === "overview" ? "active" : ""}`}
