@@ -1,5 +1,5 @@
-import { initSocket } from "./socket/index.js";
 import "dotenv/config";          // 一定放第一行，先讀 .env
+import { initSocket } from "./socket/index.js";
 import http from "node:http";
 import { app } from "./app.js";
 import { startCleanupJob }  from "./jobs/cleanup.js";

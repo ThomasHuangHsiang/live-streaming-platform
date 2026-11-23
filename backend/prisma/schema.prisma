@@ -66,24 +66,27 @@ model CoStreamInvite {
 }
 
 model User {
-  id              Int              @id @default(autoincrement())
-  username        String           @unique @db.VarChar(32)
-  passwordHash    String
-  displayName     String           @db.VarChar(32)
-  bio             String           @default("") @db.VarChar(200)
-  avatarUrl       String?
-  role            Role             @default(USER)
-  coins           Int              @default(1000)
-  gender          Gender           @default(UNDISCLOSED)
-  birthYear       Int?
-  country         String           @default("OTHER") @db.VarChar(5)
-  bannedUntil     DateTime?
-  createdAt       DateTime         @default(now())
-  streams         Stream[]
-  messages        ChatMessage[]
-  coStreamInvites CoStreamInvite[]
-  reportsMade     Report[]         @relation("ReportsMade")
-  reportsReceived Report[]         @relation("ReportsReceived")
+  id                Int              @id @default(autoincrement())
+  username          String           @unique @db.VarChar(32)
+  passwordHash      String
+  displayName       String           @db.VarChar(32)
+  bio               String           @default("") @db.VarChar(200)
+  avatarUrl         String?
+  role              Role             @default(USER)
+  coins             Int              @default(1000)
+  gender            Gender           @default(UNDISCLOSED)
+  birthYear         Int?
+  country           String           @default("OTHER") @db.VarChar(5)
+  bannedUntil       DateTime?
+  createdAt         DateTime         @default(now())
+  streams           Stream[]
+  messages          ChatMessage[]
+  coStreamInvites   CoStreamInvite[]
+  reportsMade       Report[]         @relation("ReportsMade")
+  reportsReceived   Report[]         @relation("ReportsReceived")
+  pollVotes         PollVote[]
+  donationsSent     Donation[]       @relation("DonationsSent")
+  donationsReceived Donation[]       @relation("DonationsReceived")
 }
 
 model Stream {
@@ -98,6 +101,8 @@ model Stream {
   messages        ChatMessage[]
   watchSessions   WatchSession[]
   coStreamInvites CoStreamInvite[]
+  polls           Poll[]
+  donations       Donation[]
 }
 
 model ChatMessage {
@@ -122,4 +127,49 @@ model WatchSession {
   leftAt   DateTime?
 
   @@index([streamId])
+}
+
+enum PollStatus {
+  OPEN
+  CLOSED
+}
+
+model Poll {
+  id        Int        @id @default(autoincrement())
+  streamId  Int
+  stream    Stream     @relation(fields: [streamId], references: [id])
+  question  String     @db.VarChar(100)
+  options   Json
+  status    PollStatus @default(OPEN)
+  endsAt    DateTime
+  createdAt DateTime   @default(now())
+  votes     PollVote[]
+
+  @@index([streamId, status])
+}
+
+model PollVote {
+  id          Int  @id @default(autoincrement())
+  pollId      Int
+  poll        Poll @relation(fields: [pollId], references: [id])
+  userId      Int
+  user        User @relation(fields: [userId], references: [id])
+  optionIndex Int
+
+  @@unique([pollId, userId])
+}
+
+model Donation {
+  id         Int      @id @default(autoincrement())
+  streamId   Int
+  stream     Stream   @relation(fields: [streamId], references: [id])
+  fromUserId Int
+  fromUser   User     @relation("DonationsSent", fields: [fromUserId], references: [id])
+  toUserId   Int
+  toUser     User     @relation("DonationsReceived", fields: [toUserId], references: [id])
+  amount     Int
+  message    String   @default("") @db.VarChar(50)
+  createdAt  DateTime @default(now())
+
+  @@index([streamId, createdAt])
 }
