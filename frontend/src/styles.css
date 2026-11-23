@@ -1375,3 +1375,69 @@
   background-color: #ef4444;
   color: #ffffff;
 }
+
+/* 4-18 打賞按鈕與面板 */
+.btn-donate {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: none;
+  background: linear-gradient(90deg, #f59e0b, #d97706);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-donate:hover {
+  opacity: 0.9;
+}
+.donate-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 260px;
+  padding: 14px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.donate-amounts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+.donate-amt-btn {
+  padding: 6px;
+  border-radius: 6px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #e2e8f0;
+  cursor: pointer;
+}
+.donate-amt-btn.active {
+  background: #f59e0b;
+  border-color: #f59e0b;
+  color: #111827;
+  font-weight: bold;
+}
+.btn-donate-submit {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: none;
+  background: #f59e0b;
+  color: #111827;
+  font-weight: bold;
+  cursor: pointer;
+}
+.btn-donate-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.donate-error {
+  color: #f87171;
+  font-size: 0.85rem;
+  margin: 0;
+}

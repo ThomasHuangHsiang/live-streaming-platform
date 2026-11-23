@@ -6,6 +6,7 @@ import { socket } from "../socket";
 import { useAuth } from "../auth/AuthContext";
 import StageView from "../components/StageView";
 import ChatBox from "../components/ChatBox";
+import DonationOverlay from "../components/DonationOverlay";
 
 export default function Studio() {
   const { user, loading } = useAuth();
@@ -17,7 +18,7 @@ export default function Studio() {
 
   const [title, setTitle] = useState("");
   const [live, setLive] = useState(guestData);
-  const [checking, setChecking] = useState(true); // [新增] 檢查是否已有進行中直播的載入狀態
+  const [checking, setChecking] = useState(true); // 檢查是否已有進行中直播的載入狀態
   const [ended, setEnded] = useState(false);
   const [error, setError] = useState("");
 
@@ -29,7 +30,7 @@ export default function Studio() {
   const isGuest = Boolean(guestData);
   const streamId = live?.stream?.id;
 
-  // [新增] 進到開播頁時，先問後端：我是不是已經在直播？
+  // 進到開播頁時，先問後端：我是不是已經在直播？
   useEffect(() => {
     if (!user) return;
     if (guestData) {
@@ -101,7 +102,7 @@ export default function Studio() {
 
   if (loading) return <div className="profile-loading">載入中…</div>;
   if (!user) return <Navigate to="/login" />;
-  if (checking) return <div className="profile-loading">載入中…</div>; // [新增] 等待後端確認直播狀態
+  if (checking) return <div className="profile-loading">載入中…</div>;
 
   // 原主播開播
   async function start() {
@@ -233,7 +234,9 @@ export default function Studio() {
                 else setError("與直播伺服器斷線了");
               }}
             >
-              <StageView />
+              <StageView>
+                <DonationOverlay streamId={Number(stream.id)} />
+              </StageView>
               <ControlBar controls={{ camera: true, microphone: true, screenShare: false, leave: false }} />
               <RoomAudioRenderer />
             </LiveKitRoom>

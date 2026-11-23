@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { LiveKitRoom, RoomAudioRenderer, StartAudio } from "@livekit/components-react";
 import { api } from "../api";
 import { socket } from "../socket";
 import { useAuth } from "../auth/AuthContext";
 import StageView from "../components/StageView";
 import ChatBox from "../components/ChatBox";
+import DonationOverlay from "../components/DonationOverlay";
 
 export default function Watch() {
   const id = Number(useParams().streamId);
-  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { user, setUser } = useAuth();
   const [stream, setStream] = useState(null);
   const [connection, setConnection] = useState(null);
   const [ended, setEnded] = useState(false);
@@ -20,6 +22,13 @@ export default function Watch() {
   const [reportReason, setReportReason] = useState("");
   const [reportMsg, setReportMsg] = useState("");
   const [reporting, setReporting] = useState(false);
+
+  // 4-18 打賞功能狀態
+  const [showDonatePanel, setShowDonatePanel] = useState(false);
+  const [donateAmount, setDonateAmount] = useState(10);
+  const [donateMessage, setDonateMessage] = useState("");
+  const [donateError, setDonateError] = useState("");
+  const [donating, setDonating] = useState(false);
 
   // 取得直播資訊和觀眾通行證；登入狀態改變時重拿
   useEffect(() => {
@@ -81,6 +90,31 @@ export default function Watch() {
     }
   }
 
+  // 4-18 送出打賞
+  async function handleDonateSubmit(e) {
+    e.preventDefault();
+    if (!user) return;
+
+    setDonating(true);
+    setDonateError("");
+    try {
+      const data = await api(`/streams/${id}/donations`, {
+        method: "POST",
+        body: {
+          amount: donateAmount,
+          message: donateMessage.trim(),
+        },
+      });
+      setUser({ ...user, coins: data.coins });
+      setDonateMessage("");
+      setShowDonatePanel(false);
+    } catch (err) {
+      setDonateError(err.message || "打賞失敗");
+    } finally {
+      setDonating(false);
+    }
+  }
+
   if (error)
     return (
       <div className="watch-container">
@@ -102,12 +136,85 @@ export default function Watch() {
             <div className="watch-host-info">
               <span>主播：</span>
               <span className="watch-host-name">{stream.host.displayName}</span>
+
+              {/* 4-18 打賞按鈕與面板 */}
+              <div style={{ position: "relative", display: "inline-block", marginLeft: "12px" }}>
+                {!user ? (
+                  <button
+                    type="button"
+                    className="btn-donate"
+                    onClick={() => navigate("/login")}
+                  >
+                    登入後打賞
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn-donate"
+                    onClick={() => {
+                      setShowDonatePanel((prev) => !prev);
+                      setShowReportModal(false);
+                      setDonateError("");
+                    }}
+                  >
+                    💰 打賞
+                  </button>
+                )}
+
+                {user && showDonatePanel && (
+                  <form className="donate-panel" onSubmit={handleDonateSubmit}>
+                    <div className="donate-amounts">
+                      {[10, 50, 100, 500].map((amt) => (
+                        <button
+                          type="button"
+                          key={amt}
+                          className={`donate-amt-btn ${donateAmount === amt ? "active" : ""}`}
+                          onClick={() => setDonateAmount(amt)}
+                        >
+                          {amt} 幣
+                        </button>
+                      ))}
+                    </div>
+
+                    <input
+                      type="text"
+                      className="chat-input-field"
+                      placeholder="留一句話（50 字內）"
+                      value={donateMessage}
+                      onChange={(e) => setDonateMessage(e.target.value)}
+                      maxLength={50}
+                    />
+
+                    {donateError && <p className="donate-error">{donateError}</p>}
+
+                    <div style={{ display: "flex", gap: "8px" }}>
+                      <button
+                        type="submit"
+                        className="btn-donate-submit"
+                        style={{ flex: 1 }}
+                        disabled={donating}
+                      >
+                        {donating ? "送出中..." : `送出 ${donateAmount} 幣`}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-admin-secondary"
+                        onClick={() => setShowDonatePanel(false)}
+                      >
+                        取消
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+
               <button
                 type="button"
                 className="btn-report-stream"
                 style={{ marginLeft: "12px" }}
                 onClick={() => {
                   setShowReportModal((prev) => !prev);
+                  setShowDonatePanel(false);
                   setReportMsg("");
                 }}
               >
@@ -161,7 +268,9 @@ export default function Watch() {
                 video={false}
                 audio={false}
               >
-                <StageView />
+                <StageView>
+                  <DonationOverlay streamId={id} />
+                </StageView>
                 <RoomAudioRenderer />
                 <StartAudio label="🔊 點這裡開啟聲音" />
               </LiveKitRoom>
