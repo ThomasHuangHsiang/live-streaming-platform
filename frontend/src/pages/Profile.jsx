@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../auth/AuthContext";
+import SubscribeButton from "../components/SubscribeButton";
+import PerksEditor from "../components/PerksEditor";
 
 export default function Profile() {
   const { username } = useParams();
@@ -43,7 +45,7 @@ export default function Profile() {
     }
 
     loadProfile();
-  }, [username, isSelf, currentUser]);
+  }, [username, isSelf]);
 
   async function handleSaveProfile(e) {
     e.preventDefault();
@@ -79,6 +81,7 @@ export default function Profile() {
               <span className="profile-username-tag">@{profileUser?.username}</span>
             </div>
             <p className="profile-bio-text">{profileUser?.bio || "這家夥很懶，什麼都沒留下..."}</p>
+            {profileUser?.id && <SubscribeButton streamerId={profileUser.id} />}
           </div>
         </div>
 
@@ -88,7 +91,7 @@ export default function Profile() {
             <span className="live-text">
               <span className="live-dot"></span> 直播中：{liveStream.title}
             </span>
-            {user && (user.username === profile?.username || Number(user.id) === Number(profile?.id)) ? (
+            {isSelf ? (
               <Link to="/studio" className="btn-enter-live">
                 回到控制台
               </Link>
@@ -110,6 +113,12 @@ export default function Profile() {
 
       {/* 下方主要內容區 */}
       <div className="profile-content-grid">
+        {/* ↓ 新增：本人才看得到 */}
+        {isSelf && (
+          <div className="profile-panel">
+            <PerksEditor />
+          </div>
+        )}
         {/* 編輯資料 Form（僅在開啟編輯時顯示） */}
         {isSelf && isEditing && (
           <div className="profile-panel">
