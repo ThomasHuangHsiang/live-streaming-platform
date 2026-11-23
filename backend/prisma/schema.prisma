@@ -87,9 +87,9 @@ model User {
   pollVotes         PollVote[]
   donationsSent     Donation[]       @relation("DonationsSent")
   donationsReceived Donation[]       @relation("DonationsReceived")
-  subPerks          String           @default("") @db.VarChar(200)
-  subscriptions     Subscription[]   @relation("SubscriptionsMade")
-  subscribers       Subscription[]   @relation("SubscriptionsReceived")
+  subPerks      String         @default("") @db.VarChar(200)
+  subscriptions Subscription[] @relation("SubscriptionsMade")
+  subscribers   Subscription[] @relation("SubscriptionsReceived")
 }
 
 model Stream {
