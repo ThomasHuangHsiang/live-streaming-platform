@@ -146,8 +146,13 @@ export default function Studio() {
     setEnded(true);
   }
 
-  // 同台主播離開房間（不結束原主播的直播）
-  function leaveCostream() {
+  // 同台主播離開房間（通知後端移除同台狀態並更新邀請紀錄）
+  async function leaveCostream() {
+    if (streamId && user?.id) {
+      await api(`/streams/${streamId}/costreamers/${user.id}`, {
+        method: "DELETE",
+      }).catch(() => {});
+    }
     navigate("/");
   }
 
