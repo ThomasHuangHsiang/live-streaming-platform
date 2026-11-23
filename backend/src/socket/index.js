@@ -73,10 +73,29 @@ export function initSocket(server) {
     socket.on("room:join", safe(socket, async ({ streamId }) => {
       streamId = Number(streamId);
       socket.join(streamRoom(streamId));
-      const rows = await prisma.chatMessage.findMany({
-        where: { streamId }, orderBy: { id: "desc" }, take: 50, include: { user: true },
+      const [stream, rows] = await Promise.all([
+        prisma.stream.findUnique({ where: { id: streamId } }),
+        prisma.chatMessage.findMany({
+          where: { streamId }, orderBy: { id: "desc" }, take: 50, include: { user: true },
+        }),
+      ]);
+
+      // 對歷史訊息裡出現過的不重複使用者，各算一次徽章與名字顏色
+      const rewardsMap = new Map();
+      if (stream) {
+        const userIds = [...new Set(rows.map((m) => m.userId))];
+        const entries = await Promise.all(
+          userIds.map(async (uid) => [uid, await getChatRewards(uid, stream)])
+        );
+        for (const [uid, rewards] of entries) {
+          rewardsMap.set(uid, rewards);
+        }
+      }
+
+      socket.emit("chat:history", {
+        streamId,
+        messages: rows.reverse().map((m) => toChatDTO(m, rewardsMap.get(m.userId))),
       });
-      socket.emit("chat:history", { streamId, messages: rows.reverse().map((m) => toChatDTO(m)) });
       broadcastViewers(streamId);
     }));
 
