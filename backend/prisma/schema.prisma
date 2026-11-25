@@ -42,6 +42,18 @@ enum ReportStatus {
   RESOLVED
 }
 
+enum RaffleEligibility {
+  VIEWERS
+  SUBSCRIBERS
+  KEYWORD
+}
+
+enum RaffleStatus {
+  OPEN
+  DRAWN
+  CANCELLED
+}
+
 model Report {
   id           Int          @id @default(autoincrement())
   reporterId   Int
@@ -66,32 +78,34 @@ model CoStreamInvite {
 }
 
 model User {
-  id                Int              @id @default(autoincrement())
-  username          String           @unique @db.VarChar(32)
-  passwordHash      String
-  displayName       String           @db.VarChar(32)
-  bio               String           @default("") @db.VarChar(200)
-  avatarUrl         String?
-  role              Role             @default(USER)
-  coins             Int              @default(1000)
-  gender            Gender           @default(UNDISCLOSED)
-  birthYear         Int?
-  country           String           @default("OTHER") @db.VarChar(5)
-  bannedUntil       DateTime?
-  createdAt         DateTime         @default(now())
-  streams           Stream[]
-  messages          ChatMessage[]
-  coStreamInvites   CoStreamInvite[]
-  reportsMade       Report[]         @relation("ReportsMade")
-  reportsReceived   Report[]         @relation("ReportsReceived")
-  pollVotes         PollVote[]
-  donationsSent     Donation[]       @relation("DonationsSent")
-  donationsReceived Donation[]       @relation("DonationsReceived")
-  subPerks          String           @default("") @db.VarChar(200)
-  subscriptions     Subscription[]   @relation("SubscriptionsMade")
-  subscribers       Subscription[]   @relation("SubscriptionsReceived")
-  loyaltyPointsEarned   LoyaltyPoint[] @relation("LoyaltyPointsEarned")
-  loyaltyPointsReceived LoyaltyPoint[] @relation("LoyaltyPointsReceived")
+  id                    Int              @id @default(autoincrement())
+  username              String           @unique @db.VarChar(32)
+  passwordHash          String
+  displayName           String           @db.VarChar(32)
+  bio                   String           @default("") @db.VarChar(200)
+  avatarUrl             String?
+  role                  Role             @default(USER)
+  coins                 Int              @default(1000)
+  gender                Gender           @default(UNDISCLOSED)
+  birthYear             Int?
+  country               String           @default("OTHER") @db.VarChar(5)
+  bannedUntil           DateTime?
+  createdAt             DateTime         @default(now())
+  streams               Stream[]
+  messages              ChatMessage[]
+  coStreamInvites       CoStreamInvite[]
+  reportsMade           Report[]         @relation("ReportsMade")
+  reportsReceived       Report[]         @relation("ReportsReceived")
+  pollVotes             PollVote[]
+  donationsSent         Donation[]       @relation("DonationsSent")
+  donationsReceived     Donation[]       @relation("DonationsReceived")
+  subPerks              String           @default("") @db.VarChar(200)
+  subscriptions         Subscription[]   @relation("SubscriptionsMade")
+  subscribers           Subscription[]   @relation("SubscriptionsReceived")
+  loyaltyPointsEarned   LoyaltyPoint[]   @relation("LoyaltyPointsEarned")
+  loyaltyPointsReceived LoyaltyPoint[]   @relation("LoyaltyPointsReceived")
+  rafflesWon            Raffle[]         @relation("RaffleWins")
+  raffleEntries         RaffleEntry[]
 }
 
 model Stream {
@@ -108,6 +122,7 @@ model Stream {
   coStreamInvites CoStreamInvite[]
   polls           Poll[]
   donations       Donation[]
+  raffles         Raffle[]
 }
 
 model ChatMessage {
@@ -200,4 +215,31 @@ model LoyaltyPoint {
   points     Int  @default(0)
 
   @@unique([userId, streamerId])
+}
+
+model Raffle {
+  id             Int               @id @default(autoincrement())
+  streamId       Int
+  stream         Stream            @relation(fields: [streamId], references: [id])
+  prize          String            @db.VarChar(100)
+  eligibility    RaffleEligibility
+  keyword        String?           @db.VarChar(30)
+  subMultiplier  Int               @default(1)
+  status         RaffleStatus      @default(OPEN)
+  winnerId       Int?
+  winner         User?             @relation("RaffleWins", fields: [winnerId], references: [id])
+  candidateCount Int?
+  createdAt      DateTime          @default(now())
+  drawnAt        DateTime?
+  entries        RaffleEntry[]
+}
+
+model RaffleEntry {
+  id       Int    @id @default(autoincrement())
+  raffleId Int
+  raffle   Raffle @relation(fields: [raffleId], references: [id])
+  userId   Int
+  user     User   @relation(fields: [userId], references: [id])
+
+  @@unique([raffleId, userId])
 }

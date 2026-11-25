@@ -12,6 +12,7 @@ import adminRoutes from "./routes/admin.js";
 import pollRoutes from "./routes/polls.js";
 import channelRoutes from "./routes/channels.js";
 import subscriptionRoutes from "./routes/subscriptions.js";
+import raffleRoutes from "./routes/raffles.js";
 
 
 export const app = express();
@@ -30,4 +31,5 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/polls", pollRoutes);
 app.use("/api/channels", channelRoutes);
 app.use("/api/subscriptions", subscriptionRoutes);
+app.use("/api/raffles", raffleRoutes);
 app.use(errorHandler);   // 一定放最後
