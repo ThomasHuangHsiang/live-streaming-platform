@@ -1,5 +1,5 @@
 services:
-  caddy:              # 網站入口，自動申請 HTTPS 憑證
+  caddy: # entry point: serves the frontend, proxies API and LiveKit, handles HTTPS
     image: caddy:2
     network_mode: host
     environment:
@@ -12,7 +12,7 @@ services:
       - caddy_config:/config
     restart: unless-stopped
 
-  livekit:            # 影音伺服器
+  livekit: # WebRTC media server
     image: livekit/livekit-server:latest
     network_mode: host
     command: --config /etc/livekit.yaml
@@ -20,7 +20,7 @@ services:
       - ./livekit.yaml:/etc/livekit.yaml:ro
     restart: unless-stopped
 
-  mysql:              # 資料庫，不對外開放
+  mysql: # not published to the host
     image: mysql:8.4
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
@@ -33,7 +33,7 @@ services:
       retries: 20
     restart: unless-stopped
 
-  backend:            # 廖英富的程式
+  backend: # REST API and Socket.io
     build: ../backend
     env_file: ./backend.env
     environment:
@@ -41,7 +41,7 @@ services:
     ports:
       - "127.0.0.1:3000:3000"
     volumes:
-      - ad_uploads:/app/uploads     # 6-2 廣告影片
+      - ad_uploads:/app/uploads # uploaded ad videos
     depends_on:
       mysql:
         condition: service_healthy

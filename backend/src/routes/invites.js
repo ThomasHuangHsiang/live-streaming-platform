@@ -7,7 +7,7 @@ import { findLiveStream, getStreamDTO, broadcastCostreamers } from "../services/
 
 const router = Router();
 
-// 找出「寄給我、還沒回覆」的邀請，找不到就丟 404
+// A pending invite addressed to the user, or 404
 async function findMyPendingInvite(inviteId, userId) {
   const invite = await prisma.coStreamInvite.findUnique({ where: { id: Number(inviteId) } });
   if (!invite || invite.toUserId !== userId || invite.status !== "PENDING") {
@@ -16,18 +16,17 @@ async function findMyPendingInvite(inviteId, userId) {
   return invite;
 }
 
-// 接受邀請
 router.post("/:id/accept", requireAuth, async (req, res) => {
   const invite = await findMyPendingInvite(req.params.id, req.user.id);
-  const stream = await findLiveStream(invite.streamId);   // 主播已經下播的話會丟 404
+  const stream = await findLiveStream(invite.streamId);
 
-  // 自己正在開台的話，不能同時去別人台上
+  // A user who is live cannot join another stream at the same time.
   const myLive = await prisma.stream.findFirst({ where: { hostId: req.user.id, status: "LIVE" } });
   if (myLive) throw new ApiError(409, "ALREADY_LIVE", "請先結束自己的直播再加入同台");
 
   await prisma.coStreamInvite.update({ where: { id: invite.id }, data: { status: "ACCEPTED" } });
 
-  // 發一張「可以開鏡頭」的通行證，房間是主播的那間
+  // Publish-enabled token for the host's room
   const connection = await createConnection({
     streamId: stream.id,
     identity: `user-${req.user.id}`,
@@ -35,11 +34,10 @@ router.post("/:id/accept", requireAuth, async (req, res) => {
     role: "costreamer",
   });
 
-  await broadcastCostreamers(stream.id);   // 通知觀眾和主播：有人上台了
+  await broadcastCostreamers(stream.id);
   res.json({ stream: await getStreamDTO(stream.id), connection });
 });
 
-// 拒絕邀請
 router.post("/:id/decline", requireAuth, async (req, res) => {
   const invite = await findMyPendingInvite(req.params.id, req.user.id);
   const updated = await prisma.coStreamInvite.update({

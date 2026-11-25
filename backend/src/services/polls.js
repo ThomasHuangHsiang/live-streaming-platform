@@ -1,7 +1,7 @@
 import { prisma } from "../lib/prisma.js";
 import { io, streamRoom } from "../socket/index.js";
 
-// 算出各選項票數並組出 Poll 格式
+// Build the poll DTO with the vote count of each option and the caller's own vote.
 export async function toPollDTO(poll, userId = null) {
   const groups = await prisma.pollVote.groupBy({
     by: ["optionIndex"],
@@ -10,7 +10,7 @@ export async function toPollDTO(poll, userId = null) {
   });
 
   const counts = poll.options.map(
-    (_, i) => groups.find((g) => g.optionIndex === i)?._count._all ?? 0
+    (_, i) => groups.find((g) => g.optionIndex === i)?._count._all ?? 0,
   );
 
   let myVote = null;
@@ -33,7 +33,8 @@ export async function toPollDTO(poll, userId = null) {
   };
 }
 
-// 關閉投票並廣播 poll:ended（用 status: "OPEN" 避免手動關與計時器重複觸發）
+// Close the poll and broadcast poll:ended. The status condition makes this idempotent,
+// so a manual close and the timer cannot both fire.
 export async function closePoll(pollId) {
   const r = await prisma.poll.updateMany({
     where: { id: pollId, status: "OPEN" },

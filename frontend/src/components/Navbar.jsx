@@ -47,15 +47,9 @@ export default function Navbar() {
       .catch(() => setMyLiveStream(null));
   }, [user, location.pathname]);
 
-  // 收到打賞或餘額變動時，即時更新導覽列的虛擬幣
+  // Keep the coin balance current when the user receives a donation.
   useEffect(() => {
     if (!user) return;
-
-    const onCoinsUpdated = (data) => {
-      if (typeof data?.coins === "number") {
-        setUser((prev) => (prev ? { ...prev, coins: data.coins } : prev));
-      }
-    };
 
     const onDonationNew = (d) => {
       if (d?.from?.id !== user.id) {
@@ -65,16 +59,11 @@ export default function Navbar() {
       }
     };
 
-    socket.on("coins:updated", onCoinsUpdated);
     socket.on("donation:new", onDonationNew);
-
-    return () => {
-      socket.off("coins:updated", onCoinsUpdated);
-      socket.off("donation:new", onDonationNew);
-    };
+    return () => socket.off("donation:new", onDonationNew);
   }, [user, setUser]);
 
-  // 按 ESC 關閉儲值視窗
+  // Close the top-up dialog with Esc.
   useEffect(() => {
     if (!showTopup) return;
     const onKeyDown = (e) => {
@@ -96,12 +85,10 @@ export default function Navbar() {
   return (
     <>
       <header className="navbar">
-        {/* 左側：品牌標題 */}
         <div className="nav-brand">
           <Link to="/">LiveStream Platform</Link>
         </div>
 
-        {/* 右側：選單與狀態 */}
         <nav className="nav-menu">
           {user ? (
             <>
@@ -155,14 +142,11 @@ export default function Navbar() {
         </nav>
       </header>
 
-      {/* 儲值彈出視窗 */}
+      {/* Simulated top-up dialog */}
       {user &&
         showTopup &&
         createPortal(
-          <div
-            className="topup-modal-backdrop"
-            onClick={() => !busy && setShowTopup(false)}
-          >
+          <div className="topup-modal-backdrop" onClick={() => !busy && setShowTopup(false)}>
             <div
               className="topup-modal"
               role="dialog"
@@ -182,9 +166,7 @@ export default function Navbar() {
                 </button>
               </div>
 
-              <p className="topup-modal-subtitle">
-                選擇要加值的虛擬幣數量（模擬儲值測試用）
-              </p>
+              <p className="topup-modal-subtitle">選擇要加值的虛擬幣數量（模擬儲值測試用）</p>
 
               <div className="topup-balance-box">
                 <div>
@@ -208,14 +190,10 @@ export default function Navbar() {
                     key={amt}
                     type="button"
                     disabled={busy}
-                    className={`topup-option-card ${
-                      selectedAmount === amt ? "active" : ""
-                    }`}
+                    className={`topup-option-card ${selectedAmount === amt ? "active" : ""}`}
                     onClick={() => setSelectedAmount(amt)}
                   >
-                    <span className="topup-option-amount">
-                      +{amt.toLocaleString()}
-                    </span>
+                    <span className="topup-option-amount">+{amt.toLocaleString()}</span>
                     <span className="topup-option-unit">虛擬幣</span>
                   </button>
                 ))}
@@ -236,14 +214,12 @@ export default function Navbar() {
                   disabled={busy}
                   onClick={handleTopup}
                 >
-                  {busy
-                    ? "儲值中..."
-                    : `確認儲值 +${selectedAmount.toLocaleString()} 幣`}
+                  {busy ? "儲值中..." : `確認儲值 +${selectedAmount.toLocaleString()} 幣`}
                 </button>
               </div>
             </div>
           </div>,
-          document.body
+          document.body,
         )}
     </>
   );

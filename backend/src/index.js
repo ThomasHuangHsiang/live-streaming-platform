@@ -1,13 +1,14 @@
-import "dotenv/config";          // 一定放第一行，先讀 .env
-import { initSocket } from "./socket/index.js";
+import "dotenv/config"; // load .env before any other module reads process.env
 import http from "node:http";
 import { app } from "./app.js";
-import { startCleanupJob }  from "./jobs/cleanup.js";
+import { initSocket } from "./socket/index.js";
+import { startCleanupJob } from "./jobs/cleanup.js";
 import { startPointsJob } from "./jobs/points.js";
 
 const server = http.createServer(app);
 initSocket(server);
 startCleanupJob();
 startPointsJob();
+
 const port = process.env.PORT || 3000;
-server.listen(port, () => console.log(`後端啟動：http://localhost:${port}`));
+server.listen(port, () => console.log(`Backend listening on http://localhost:${port}`));

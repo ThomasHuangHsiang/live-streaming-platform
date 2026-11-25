@@ -2,12 +2,12 @@ name: Deploy
 on:
   push:
     branches: [main]
-  workflow_dispatch:      # 也可以在 GitHub 上手動按執行
+  workflow_dispatch: # allow manual runs from the Actions tab
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: SSH 到 Azure 執行部署
+      - name: Run deploy.sh on the server over SSH
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.VM_HOST }}

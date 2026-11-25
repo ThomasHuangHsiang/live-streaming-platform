@@ -13,7 +13,7 @@ export default function FloatingReactions({ streamId }) {
       const item = {
         id: data.id || `${Date.now()}-${Math.random()}`,
         emoji: data.emoji,
-        offset: Math.floor(Math.random() * 56), // 0~55px 隨機水平偏移，避免連擊重疊
+        offset: Math.floor(Math.random() * 56), // random 0-55px horizontal offset so bursts do not overlap
       };
 
       setReactions((prev) => [...prev.slice(-39), item]);
@@ -38,11 +38,7 @@ export default function FloatingReactions({ streamId }) {
   return (
     <div className="floating-reactions-layer" aria-hidden="true">
       {reactions.map((r) => (
-        <span
-          key={r.id}
-          className="floating-reaction-item"
-          style={{ right: `${r.offset}px` }}
-        >
+        <span key={r.id} className="floating-reaction-item" style={{ right: `${r.offset}px` }}>
           {r.emoji}
         </span>
       ))}

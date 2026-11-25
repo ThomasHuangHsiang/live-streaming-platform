@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -78,7 +72,6 @@ model CoStreamInvite {
 }
 
 model User {
-  adImpressions         AdImpression[]
   id                    Int              @id @default(autoincrement())
   username              String           @unique @db.VarChar(32)
   passwordHash          String
@@ -107,10 +100,10 @@ model User {
   loyaltyPointsReceived LoyaltyPoint[]   @relation("LoyaltyPointsReceived")
   rafflesWon            Raffle[]         @relation("RaffleWins")
   raffleEntries         RaffleEntry[]
+  adImpressions         AdImpression[]
 }
 
 model Stream {
-  adImpressions   AdImpression[]
   id              Int              @id @default(autoincrement())
   hostId          Int
   host            User             @relation(fields: [hostId], references: [id])
@@ -125,6 +118,7 @@ model Stream {
   polls           Poll[]
   donations       Donation[]
   raffles         Raffle[]
+  adImpressions   AdImpression[]
 }
 
 model ChatMessage {
@@ -246,13 +240,13 @@ model RaffleEntry {
   @@unique([raffleId, userId])
 }
 
-// ---------- 6-2 廣告 ----------
+// PLATFORM: pre-roll shown when a viewer joins. STREAMER: ad break triggered by the host.
 enum AdKind {
   PLATFORM
   STREAMER
 }
 
-// 管理員上傳的廣告影片；影片檔存在 uploads/ads/，這裡只記檔名
+// Ad video uploaded by an admin. The file is stored in UPLOAD_DIR/ads; only its name is kept here.
 model Ad {
   id          Int            @id @default(autoincrement())
   sponsor     String         @db.VarChar(50)
@@ -264,7 +258,7 @@ model Ad {
   impressions AdImpression[]
 }
 
-// 一筆 = 一位觀眾被播了一次廣告（訪客的 userId 是空的）
+// One ad shown to one viewer (userId is null for guests)
 model AdImpression {
   id          Int       @id @default(autoincrement())
   adId        Int

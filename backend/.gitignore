@@ -4,5 +4,8 @@ node_modules
 
 /src/generated/prisma
 
-# 6-2 上傳的廣告影片（不進 GitHub）
+# Uploaded ad videos
 uploads/
+
+# Local REST Client scratch file
+requests.http

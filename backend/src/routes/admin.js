@@ -6,11 +6,13 @@ import { requireAuth, requireAdmin, publicUser } from "../middleware/auth.js";
 import { toStreamDTO, findLiveStream, endStream, getStreamDTO } from "../services/streams.js";
 
 const router = Router();
-router.use(requireAuth, requireAdmin);   // 這個檔案的每一支 API 都要先登入、而且是管理員
+router.use(requireAuth, requireAdmin);
+
+const REPORT_BAN_DAYS = 7;
 
 const shortUser = (u) => ({ id: u.id, username: u.username, displayName: u.displayName });
 
-// 管理員看使用者時，要多看到虛擬幣與停權狀態
+// User fields visible to admins
 const adminUser = (u) => ({
   ...publicUser(u),
   coins: u.coins,
@@ -18,7 +20,7 @@ const adminUser = (u) => ({
   createdAt: u.createdAt,
 });
 
-// 停權：設定到期時間；他正在直播的話順便關台
+// Ban a user for the given number of days and end their live stream, if any.
 async function banUser(userId, days) {
   const target = await prisma.user.findUnique({ where: { id: userId } });
   if (!target) throw new ApiError(404, "NOT_FOUND", "找不到這個使用者");
@@ -32,9 +34,9 @@ async function banUser(userId, days) {
   return user;
 }
 
-// ---------- 總覽 ----------
+// ---------- Overview ----------
 router.get("/overview", async (req, res) => {
-  // 台灣時間今天 00:00（主機的時區是 UTC，所以要自己加減 8 小時）
+  // Midnight today in Taiwan time (UTC+8). The container runs in UTC.
   const twNow = new Date(Date.now() + 8 * 3600e3);
   twNow.setUTCHours(0, 0, 0, 0);
   const todayStart = new Date(twNow.getTime() - 8 * 3600e3);
@@ -47,11 +49,14 @@ router.get("/overview", async (req, res) => {
   });
 });
 
-// ---------- 直播管理 ----------
+// ---------- Streams ----------
 router.get("/streams", async (req, res) => {
   const status = req.query.status === "ENDED" ? "ENDED" : "LIVE";
   const rows = await prisma.stream.findMany({
-    where: { status }, include: { host: true }, orderBy: { startedAt: "desc" }, take: 50,
+    where: { status },
+    include: { host: true },
+    orderBy: { startedAt: "desc" },
+    take: 50,
   });
   res.json(rows.map(toStreamDTO));
 });
@@ -63,7 +68,7 @@ router.post("/streams/:id/terminate", async (req, res) => {
   res.json(await getStreamDTO(stream.id));
 });
 
-// ---------- 使用者管理 ----------
+// ---------- Users ----------
 router.get("/users", async (req, res) => {
   const q = String(req.query.q ?? "").trim();
   const users = await prisma.user.findMany({
@@ -75,9 +80,11 @@ router.get("/users", async (req, res) => {
 });
 
 router.post("/users/:id/coins", async (req, res) => {
-  const { coins } = z.object({
-    coins: z.number().int().min(0).max(100000000),
-  }).parse(req.body);
+  const { coins } = z
+    .object({
+      coins: z.number().int().min(0).max(100000000),
+    })
+    .parse(req.body);
 
   const targetId = Number(req.params.id);
   const target = await prisma.user.findUnique({ where: { id: targetId } });
@@ -91,31 +98,42 @@ router.post("/users/:id/coins", async (req, res) => {
 });
 
 router.post("/users/:id/ban", async (req, res) => {
-  const { days } = z.object({
-    reason: z.string().max(200).optional(),
-    days: z.number().int().min(1).max(3650),
-  }).parse(req.body);
+  const { days } = z
+    .object({
+      reason: z.string().max(200).optional(),
+      days: z.number().int().min(1).max(3650),
+    })
+    .parse(req.body);
   const user = await banUser(Number(req.params.id), days);
   res.json(adminUser(user));
 });
 
 router.post("/users/:id/unban", async (req, res) => {
   const user = await prisma.user.update({
-    where: { id: Number(req.params.id) }, data: { bannedUntil: null },
+    where: { id: Number(req.params.id) },
+    data: { bannedUntil: null },
   });
   res.json(adminUser(user));
 });
 
-// ---------- 檢舉處理 ----------
+// ---------- Reports ----------
 const toReportDTO = (r) => ({
-  id: r.id, reason: r.reason, status: r.status, streamId: r.streamId, createdAt: r.createdAt,
-  reporter: shortUser(r.reporter), target: shortUser(r.target),
+  id: r.id,
+  reason: r.reason,
+  status: r.status,
+  streamId: r.streamId,
+  createdAt: r.createdAt,
+  reporter: shortUser(r.reporter),
+  target: shortUser(r.target),
 });
 
 router.get("/reports", async (req, res) => {
   const status = req.query.status === "RESOLVED" ? "RESOLVED" : "OPEN";
   const rows = await prisma.report.findMany({
-    where: { status }, include: { reporter: true, target: true }, orderBy: { id: "desc" }, take: 50,
+    where: { status },
+    include: { reporter: true, target: true },
+    orderBy: { id: "desc" },
+    take: 50,
   });
   res.json(rows.map(toReportDTO));
 });
@@ -123,12 +141,16 @@ router.get("/reports", async (req, res) => {
 router.post("/reports/:id/resolve", async (req, res) => {
   const { action } = z.object({ action: z.enum(["DISMISS", "BAN"]) }).parse(req.body);
   const report = await prisma.report.findUnique({ where: { id: Number(req.params.id) } });
-  if (!report || report.status !== "OPEN") throw new ApiError(404, "NOT_FOUND", "檢舉不存在或已處理");
+  if (!report || report.status !== "OPEN") {
+    throw new ApiError(404, "NOT_FOUND", "檢舉不存在或已處理");
+  }
 
-  if (action === "BAN") await banUser(report.targetUserId, 7);   // 停權 7 天
+  if (action === "BAN") await banUser(report.targetUserId, REPORT_BAN_DAYS);
 
   const updated = await prisma.report.update({
-    where: { id: report.id }, data: { status: "RESOLVED" }, include: { reporter: true, target: true },
+    where: { id: report.id },
+    data: { status: "RESOLVED" },
+    include: { reporter: true, target: true },
   });
   res.json(toReportDTO(updated));
 });

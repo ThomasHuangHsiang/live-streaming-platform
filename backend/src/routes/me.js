@@ -11,24 +11,35 @@ router.get("/", requireAuth, (req, res) => {
 });
 
 router.patch("/", requireAuth, async (req, res) => {
-  const data = z.object({
-    displayName: z.string().min(1).max(20).optional(),
-    bio: z.string().max(200).optional(),
-    avatarUrl: z.string().url().nullable().optional(),
-    gender: z.enum(["MALE", "FEMALE", "OTHER", "UNDISCLOSED"]).optional(),
-    birthYear: z.number().int().min(thisYear - 100).max(thisYear).optional(),
-    country: z.string().regex(/^([A-Z]{2}|OTHER)$/).optional(),
-  }).parse(req.body);
+  const data = z
+    .object({
+      displayName: z.string().min(1).max(20).optional(),
+      bio: z.string().max(200).optional(),
+      avatarUrl: z.string().url().nullable().optional(),
+      gender: z.enum(["MALE", "FEMALE", "OTHER", "UNDISCLOSED"]).optional(),
+      birthYear: z
+        .number()
+        .int()
+        .min(thisYear - 100)
+        .max(thisYear)
+        .optional(),
+      country: z
+        .string()
+        .regex(/^([A-Z]{2}|OTHER)$/)
+        .optional(),
+    })
+    .parse(req.body);
   const user = await prisma.user.update({ where: { id: req.user.id }, data });
   res.json(privateUser(user));
 });
 
+// Audience demographics of the signed-in streamer over the last 7 or 30 days
 router.get("/fan-stats", requireAuth, async (req, res) => {
   const days = [7, 30].includes(Number(req.query.days)) ? Number(req.query.days) : 30;
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
   const where = { stream: { hostId: req.user.id }, joinedAt: { gte: since } };
 
-  // 登入觀眾（去掉重複）和訪客人次
+  // Distinct signed-in viewers, plus the number of guest sessions
   const sessions = await prisma.watchSession.findMany({
     where: { ...where, userId: { not: null } },
     select: { userId: true },
@@ -43,12 +54,11 @@ router.get("/fan-stats", requireAuth, async (req, res) => {
     select: { gender: true, birthYear: true, country: true },
   });
 
-  // 少於 5 人時只回傳 tooFew: true，避免從分組數字反推出是誰
+  // With fewer than five viewers, return no breakdown so individuals cannot be identified.
   if (viewers.length < 5) {
     return res.json({ days, totalViewers: viewers.length, guestSessions, tooFew: true });
   }
 
-  const thisYear = new Date().getFullYear();
   const ageGroup = (birthYear) => {
     if (!birthYear) return "UNKNOWN";
     const age = thisYear - birthYear;
@@ -59,7 +69,7 @@ router.get("/fan-stats", requireAuth, async (req, res) => {
     return "45_PLUS";
   };
 
-  // 國家取前 5 名，第 6 名以後併成 OTHERS
+  // Top five countries; the rest are merged into OTHERS.
   const allCountries = countBy(viewers, (v) => v.country);
   const countries = allCountries.slice(0, 5);
   const rest = allCountries.slice(5).reduce((sum, c) => sum + c.count, 0);
@@ -76,7 +86,7 @@ router.get("/fan-stats", requireAuth, async (req, res) => {
   });
 });
 
-// 依某個欄位分組，算每組幾個人，人多的排前面
+// Count items per key, largest group first
 function countBy(list, keyFn) {
   const map = new Map();
   for (const item of list) {
@@ -86,11 +96,13 @@ function countBy(list, keyFn) {
   return [...map].map(([key, count]) => ({ key, count })).sort((a, b) => b.count - a.count);
 }
 
-// 模擬儲值虛擬幣
+// Simulated top-up of virtual coins (no real payment)
 router.post("/topup", requireAuth, async (req, res) => {
-  const { amount } = z.object({
-    amount: z.number().int().min(100).max(10000),
-  }).parse(req.body);
+  const { amount } = z
+    .object({
+      amount: z.number().int().min(100).max(10000),
+    })
+    .parse(req.body);
 
   const user = await prisma.user.update({
     where: { id: req.user.id },

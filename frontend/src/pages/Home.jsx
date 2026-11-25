@@ -3,7 +3,6 @@ import { api } from "../api";
 import StreamCard from "../components/StreamCard";
 
 export default function Home() {
-  // 預設值改為空陣列 []，不再使用測試假資料
   const [streams, setStreams] = useState([]);
 
   useEffect(() => {
@@ -13,18 +12,15 @@ export default function Home() {
         if (Array.isArray(data)) {
           setStreams(data);
         }
-      } catch (err) {
-        // 後端未啟動或連線失敗時保持空陣列
+      } catch {
         setStreams([]);
       }
     }
 
     fetchStreams();
 
-    // 每 10 秒自動重新抓取最新直播列表
+    // Refresh every 10 seconds.
     const timer = setInterval(fetchStreams, 10000);
-
-    // cleanup 機制：離開頁面時清除計時器
     return () => clearInterval(timer);
   }, []);
 

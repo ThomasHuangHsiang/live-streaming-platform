@@ -13,37 +13,39 @@ import PollCard from "../components/PollCard";
 import RaffleCard from "../components/RaffleCard";
 import AdOverlay from "../components/AdOverlay";
 
+const DONATE_AMOUNTS = [10, 50, 100, 500];
+const LOYAL_BADGE_POINTS = 500; // must match the LOYAL badge threshold in the backend
+
 export default function Watch() {
   const id = Number(useParams().streamId);
   const navigate = useNavigate();
   const { user, setUser } = useAuth();
   const [stream, setStream] = useState(null);
   const [connection, setConnection] = useState(null);
-  const [adPlaying, setAdPlaying] = useState(false);   // 6-2 廣告播放中，直播靜音
+  const [adPlaying, setAdPlaying] = useState(false); // the stream is muted while an ad plays
   const [ended, setEnded] = useState(false);
   const [error, setError] = useState("");
 
-  // 全螢幕狀態與舞台容器 ref
+  // Fullscreen
   const stageRef = useRef(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  // 檢舉功能狀態
+  // Report form
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportReason, setReportReason] = useState("");
   const [reportMsg, setReportMsg] = useState("");
   const [reporting, setReporting] = useState(false);
 
-  // 4-18 打賞功能狀態
+  // Donation panel
   const [showDonatePanel, setShowDonatePanel] = useState(false);
   const [donateAmount, setDonateAmount] = useState(10);
   const [donateMessage, setDonateMessage] = useState("");
   const [donateError, setDonateError] = useState("");
   const [donating, setDonating] = useState(false);
 
-  // 4-22 忠誠點數狀態
   const [loyalty, setLoyalty] = useState(null);
 
-  // 監聽瀏覽器全螢幕狀態變化（包含按 ESC 退出）
+  // Track fullscreen changes, including leaving with Esc.
   useEffect(() => {
     const onFullscreenChange = () => {
       const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
@@ -71,11 +73,11 @@ export default function Watch() {
         else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
       }
     } catch (err) {
-      console.error("切換全螢幕失敗:", err);
+      console.error("Failed to toggle fullscreen:", err);
     }
   }
 
-  // 取得直播資訊和觀眾通行證；登入狀態改變時重拿
+  // Load the stream and a viewer token. Reload when the signed-in user changes.
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -95,14 +97,13 @@ export default function Watch() {
     };
   }, [id, user?.id]);
 
-  // 主播結束時收到通知
   useEffect(() => {
     const onEnded = (d) => d.streamId === id && setEnded(true);
     socket.on("stream:ended", onEnded);
     return () => socket.off("stream:ended", onEnded);
   }, [id]);
 
-  // 4-22 取得當前主播頻道的忠誠點數，並監聽 points:updated 即時更新
+  // Loyalty points in this channel, kept current through points:updated
   useEffect(() => {
     const hostId = stream?.host?.id;
     if (!user || !hostId) {
@@ -130,7 +131,6 @@ export default function Watch() {
     };
   }, [user?.id, stream?.host?.id]);
 
-  // 送出檢舉
   async function handleReportSubmit(e) {
     e.preventDefault();
     if (!user) {
@@ -163,7 +163,6 @@ export default function Watch() {
     }
   }
 
-  // 4-18 送出打賞
   async function handleDonateSubmit(e) {
     e.preventDefault();
     if (!user) return;
@@ -188,60 +187,28 @@ export default function Watch() {
     }
   }
 
-  if (error)
+  if (error) {
     return (
       <div className="watch-container">
         <p className="error-message">{error}</p>
       </div>
     );
+  }
   if (!stream) return <div className="profile-loading">載入中…</div>;
 
   return (
     <div className="watch-container">
       <div className="watch-layout">
         <section>
-          {/* 直播頂部資訊欄 */}
-          <div
-            className="watch-stream-header"
-            style={{
-              flexDirection: "column",
-              alignItems: "stretch",
-              gap: "12px",
-            }}
-          >
-            {/* 第一列：直播標題 */}
-            <h2
-              className="watch-stream-title"
-              style={{
-                margin: 0,
-                wordBreak: "break-word",
-              }}
-            >
+          <div className="watch-stream-header">
+            <h2 className="watch-stream-title">
               {!ended && <span className="live-dot"></span>}
               {stream.title}
             </h2>
 
-            {/* 第二列：主播名稱、訂閱、打賞、檢舉 */}
-            <div
-              className="watch-host-info"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                flexWrap: "wrap",
-                gap: "12px",
-                width: "100%",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
-                  flexWrap: "wrap",
-                }}
-              >
-                <span style={{ whiteSpace: "nowrap" }}>
+            <div className="watch-host-info">
+              <div className="watch-host-group">
+                <span className="watch-host-label">
                   主播：
                   <Link
                     to={`/u/${stream.host.username}`}
@@ -252,35 +219,19 @@ export default function Watch() {
                     {stream.host.displayName}
                   </Link>
                 </span>
-
-                {/* 6-1-5 訂閱按鈕 */}
                 <SubscribeButton streamerId={stream.host.id} />
               </div>
 
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
-                  flexWrap: "wrap",
-                }}
-              >
-                {/* 4-18 打賞按鈕與面板 */}
-                <div style={{ position: "relative", display: "inline-block" }}>
+              <div className="watch-host-group">
+                <div className="donate-anchor">
                   {!user ? (
-                    <button
-                      type="button"
-                      className="btn-donate"
-                      style={{ whiteSpace: "nowrap" }}
-                      onClick={() => navigate("/login")}
-                    >
+                    <button type="button" className="btn-donate" onClick={() => navigate("/login")}>
                       登入後打賞
                     </button>
                   ) : (
                     <button
                       type="button"
                       className="btn-donate"
-                      style={{ whiteSpace: "nowrap" }}
                       onClick={() => {
                         setShowDonatePanel((prev) => !prev);
                         setShowReportModal(false);
@@ -294,7 +245,7 @@ export default function Watch() {
                   {user && showDonatePanel && (
                     <form className="donate-panel" onSubmit={handleDonateSubmit}>
                       <div className="donate-amounts">
-                        {[10, 50, 100, 500].map((amt) => (
+                        {DONATE_AMOUNTS.map((amt) => (
                           <button
                             type="button"
                             key={amt}
@@ -317,13 +268,8 @@ export default function Watch() {
 
                       {donateError && <p className="donate-error">{donateError}</p>}
 
-                      <div style={{ display: "flex", gap: "8px" }}>
-                        <button
-                          type="submit"
-                          className="btn-donate-submit"
-                          style={{ flex: 1 }}
-                          disabled={donating}
-                        >
+                      <div className="donate-actions">
+                        <button type="submit" className="btn-donate-submit" disabled={donating}>
                           {donating ? "送出中..." : `送出 ${donateAmount} 幣`}
                         </button>
                         <button
@@ -341,7 +287,6 @@ export default function Watch() {
                 <button
                   type="button"
                   className="btn-report-stream"
-                  style={{ whiteSpace: "nowrap" }}
                   onClick={() => {
                     setShowReportModal((prev) => !prev);
                     setShowDonatePanel(false);
@@ -354,13 +299,8 @@ export default function Watch() {
             </div>
           </div>
 
-          {/* 展開的檢舉表單 */}
           {showReportModal && (
-            <form
-              className="report-box"
-              style={{ marginBottom: "14px" }}
-              onSubmit={handleReportSubmit}
-            >
+            <form className="report-box" onSubmit={handleReportSubmit}>
               <input
                 className="chat-input-field"
                 placeholder="請輸入檢舉理由..."
@@ -382,8 +322,6 @@ export default function Watch() {
               {reportMsg && <span className="report-feedback">{reportMsg}</span>}
             </form>
           )}
-
-          {/* 影音主舞台區塊 */}
           <div className="stage-wrapper" ref={stageRef}>
             {ended ? (
               <div className="stage-ended-cover">
@@ -424,26 +362,27 @@ export default function Watch() {
           </div>
         </section>
 
-        {/* 右側忠誠點數、投票卡片與聊天室 */}
         <div className="studio-chat-animated">
           {user && loyalty && (
             <div className="loyalty-card">
               <div className="loyalty-text">
-                {loyalty.points >= 500 ? (
+                {loyalty.points >= LOYAL_BADGE_POINTS ? (
                   <span>
                     🏅 你的點數：<strong>{loyalty.points}</strong>（已解鎖鐵粉徽章）
                   </span>
                 ) : (
                   <span>
                     🏅 你的點數：<strong>{loyalty.points}</strong>，再{" "}
-                    <strong>{500 - loyalty.points}</strong> 點解鎖鐵粉徽章
+                    <strong>{LOYAL_BADGE_POINTS - loyalty.points}</strong> 點解鎖鐵粉徽章
                   </span>
                 )}
               </div>
               <div className="loyalty-bar-bg">
                 <div
                   className="loyalty-bar-fill"
-                  style={{ width: `${Math.min(100, (loyalty.points / 500) * 100)}%` }}
+                  style={{
+                    width: `${Math.min(100, (loyalty.points / LOYAL_BADGE_POINTS) * 100)}%`,
+                  }}
                 />
               </div>
             </div>

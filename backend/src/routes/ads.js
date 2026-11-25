@@ -9,15 +9,15 @@ import { isSubscribed } from "../lib/subscriptions.js";
 import { pickAd, toAdDTO, AD_COOLDOWN_SEC, STREAMER_REWARD } from "../lib/ads.js";
 
 const router = Router();
-const lastBreakAt = new Map();   // 直播編號 → 上次插播的時間（伺服器重開會清空，沒關係）
+const lastBreakAt = new Map(); // streamId -> time of the last ad break (in memory only)
 
-// 這個人要不要看這位主播的廣告
+// The host and subscribers skip ads. Guests (userId = null) always see them.
 async function needsAd(userId, hostId) {
-  if (userId === hostId) return false;              // 主播本人
-  return !(await isSubscribed(userId, hostId));     // 訂閱者免廣告；訪客 userId 是 null，一定要看
+  if (userId === hostId) return false;
+  return !(await isSubscribed(userId, hostId));
 }
 
-// 開場廣告：觀眾進入直播間時呼叫
+// Pre-roll ad, requested when a viewer enters a stream.
 router.post("/preroll", optionalAuth, async (req, res) => {
   const { streamId } = z.object({ streamId: z.number().int() }).parse(req.body);
   const stream = await findLiveStream(streamId);
@@ -25,7 +25,7 @@ router.post("/preroll", optionalAuth, async (req, res) => {
 
   if (!(await needsAd(userId, stream.hostId))) return res.json({ ad: null });
   const ad = await pickAd();
-  if (!ad) return res.json({ ad: null });          // 還沒有上架的廣告
+  if (!ad) return res.json({ ad: null });
 
   const impression = await prisma.adImpression.create({
     data: { adId: ad.id, kind: "PLATFORM", streamId, userId },
@@ -33,7 +33,7 @@ router.post("/preroll", optionalAuth, async (req, res) => {
   res.json({ ad: toAdDTO(ad), impressionId: impression.id });
 });
 
-// 主播插播廣告
+// Mid-roll ad break triggered by the host.
 router.post("/break", requireAuth, async (req, res) => {
   const { streamId } = z.object({ streamId: z.number().int() }).parse(req.body);
   const stream = await findLiveStream(streamId);
@@ -47,7 +47,7 @@ router.post("/break", requireAuth, async (req, res) => {
   if (!ad) throw new ApiError(400, "NO_ADS", "平台目前沒有上架的廣告");
   lastBreakAt.set(streamId, Date.now());
 
-  // 只送給「該看廣告」的連線，每個人一筆紀錄
+  // Send only to connections that should see ads, with one impression each.
   const sockets = await io.in(streamRoom(streamId)).fetchSockets();
   let sent = 0;
   for (const s of sockets) {
@@ -62,25 +62,34 @@ router.post("/break", requireAuth, async (req, res) => {
   res.json({ sent, cooldownSec: AD_COOLDOWN_SEC });
 });
 
-// 觀眾回報看完了
+// Mark an impression as completed.
 router.post("/impressions/:id/complete", optionalAuth, async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) throw new ApiError(404, "NOT_FOUND", "找不到這則廣告紀錄");
-  const imp = await prisma.adImpression.findUnique({ where: { id }, include: { stream: true, ad: true } });
+  const imp = await prisma.adImpression.findUnique({
+    where: { id },
+    include: { stream: true, ad: true },
+  });
   if (!imp) throw new ApiError(404, "NOT_FOUND", "找不到這則廣告紀錄");
-  if (imp.userId !== (req.user?.id ?? null)) throw new ApiError(403, "FORBIDDEN", "不能回報別人的廣告");
+  if (imp.userId !== (req.user?.id ?? null)) {
+    throw new ApiError(403, "FORBIDDEN", "不能回報別人的廣告");
+  }
 
-  // 用後端自己記的開始時間算，前端不能騙（給 1 秒誤差）
+  // Use the server-side start time so clients cannot skip ahead (1 second tolerance).
   const watchedSec = (Date.now() - imp.startedAt.getTime()) / 1000;
-  if (watchedSec < imp.ad.durationSec - 1) throw new ApiError(400, "AD_NOT_FINISHED", "廣告還沒播完");
+  if (watchedSec < imp.ad.durationSec - 1) {
+    throw new ApiError(400, "AD_NOT_FINISHED", "廣告還沒播完");
+  }
 
-  // 條件寫在 where 裡：同一筆重複回報，也只會算一次
+  // The completedAt condition ensures a repeated report is counted only once.
   const r = await prisma.adImpression.updateMany({
-    where: { id, completedAt: null }, data: { completedAt: new Date() },
+    where: { id, completedAt: null },
+    data: { completedAt: new Date() },
   });
   if (r.count === 1 && imp.kind === "STREAMER") {
     await prisma.user.update({
-      where: { id: imp.stream.hostId }, data: { coins: { increment: STREAMER_REWARD } },
+      where: { id: imp.stream.hostId },
+      data: { coins: { increment: STREAMER_REWARD } },
     });
   }
   res.json({ ok: true });

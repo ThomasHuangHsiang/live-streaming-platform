@@ -7,7 +7,7 @@ export default function DonationOverlay({ streamId }) {
 
   useEffect(() => {
     const onDonation = (d) => d.streamId === streamId && setQueue((q) => [...q, d]);
-    // 6-1-5 訂閱通知也排進同一個隊伍
+    // New subscriptions share the same animation queue.
     const onSub = (d) =>
       d.streamId === streamId &&
       setQueue((q) => [...q, { id: `sub-${Date.now()}`, from: d.from, amount: 0, isSub: true }]);
@@ -19,7 +19,7 @@ export default function DonationOverlay({ streamId }) {
     };
   }, [streamId]);
 
-  // 每個動畫播 4 秒，接著播下一個
+  // Show each item for 4 seconds, then the next one.
   useEffect(() => {
     if (!current) return;
     const timer = setTimeout(() => setQueue((q) => q.slice(1)), 4000);

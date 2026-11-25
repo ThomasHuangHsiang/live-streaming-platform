@@ -8,13 +8,14 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // 網頁一打開：有 token 就問後端「我是誰」
+  // Restore the session from a stored token.
   useEffect(() => {
     if (!getToken()) return setLoading(false);
-    api("/me").then(setUser).catch(() => setToken(null)).finally(() => setLoading(false));
+    api("/me")
+      .then(setUser)
+      .catch(() => setToken(null))
+      .finally(() => setLoading(false));
   }, []);
-  
-  
 
   async function login(username, password) {
     const data = await api("/auth/login", { method: "POST", body: { username, password } });

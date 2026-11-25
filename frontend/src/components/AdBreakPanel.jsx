@@ -12,9 +12,11 @@ export default function AdBreakPanel({ streamId }) {
     setError("");
     try {
       const r = await api("/ads/break", { method: "POST", body: { streamId } });
-      setMsg(r.sent === 0
-        ? "目前沒有需要看廣告的觀眾（訂閱者免廣告）"
-        : `已對 ${r.sent} 位觀眾播放廣告，每位看完你會得到 1 幣`);
+      setMsg(
+        r.sent === 0
+          ? "目前沒有需要看廣告的觀眾（訂閱者免廣告）"
+          : `已對 ${r.sent} 位觀眾播放廣告，每位看完你會得到 1 幣`,
+      );
     } catch (e) {
       setError(e.message);
     } finally {

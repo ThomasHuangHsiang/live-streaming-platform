@@ -1,6 +1,10 @@
 import { prisma } from "../lib/prisma.js";
 import { io, streamRoom } from "../socket/index.js";
 
+const POINTS_PER_MINUTE = 10;
+const POINTS_PER_LEVEL = 100;
+
+// Every minute, award loyalty points to each signed-in viewer of every live stream.
 export function startPointsJob() {
   setInterval(async () => {
     try {
@@ -12,31 +16,29 @@ export function startPointsJob() {
       for (const stream of lives) {
         const sockets = await io.in(streamRoom(stream.id)).fetchSockets();
 
-        // 只取已登入觀眾、跳過主播本人、同人多開分頁只算一次
+        // Count each signed-in viewer once (even with several tabs open) and skip the host.
         const viewerIds = new Set();
         for (const s of sockets) {
           const uid = s.data.user?.id;
-          if (uid && uid !== stream.hostId) {
-            viewerIds.add(uid);
-          }
+          if (uid && uid !== stream.hostId) viewerIds.add(uid);
         }
 
         for (const userId of viewerIds) {
           const row = await prisma.loyaltyPoint.upsert({
             where: { userId_streamerId: { userId, streamerId: stream.hostId } },
-            create: { userId, streamerId: stream.hostId, points: 10 },
-            update: { points: { increment: 10 } },
+            create: { userId, streamerId: stream.hostId, points: POINTS_PER_MINUTE },
+            update: { points: { increment: POINTS_PER_MINUTE } },
           });
 
           io.to(`user:${userId}`).emit("points:updated", {
             streamerId: stream.hostId,
             points: row.points,
-            level: Math.floor(row.points / 100),
+            level: Math.floor(row.points / POINTS_PER_LEVEL),
           });
         }
       }
     } catch (err) {
-      console.error("忠誠點數排程失敗", err);
+      console.error("Loyalty points job failed:", err);
     }
   }, 60 * 1000);
 }

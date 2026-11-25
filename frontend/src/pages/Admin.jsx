@@ -5,9 +5,8 @@ import AdminAds from "../components/AdminAds";
 
 export default function Admin() {
   const { user, setUser, loading } = useAuth();
-  const [tab, setTab] = useState("overview"); // overview | streams | users | reports
+  const [tab, setTab] = useState("overview"); // overview | streams | users | reports | ads
 
-  // 各分頁資料狀態
   const [overview, setOverview] = useState(null);
   const [streams, setStreams] = useState([]);
   const [users, setUsers] = useState([]);
@@ -15,11 +14,11 @@ export default function Admin() {
   const [reports, setReports] = useState([]);
   const [busy, setBusy] = useState(false);
 
-  // 修改虛擬幣狀態
+  // Inline coin editor
   const [editingCoinUserId, setEditingCoinUserId] = useState(null);
   const [coinInput, setCoinInput] = useState("");
 
-  // 切換分頁時自動載入對應資料
+  // Load data for the selected tab.
   useEffect(() => {
     if (!user || user.role !== "ADMIN") return;
     setEditingCoinUserId(null);
@@ -52,7 +51,6 @@ export default function Admin() {
 
   if (loading) return <div className="profile-loading">載入中…</div>;
 
-  // 權限檢查：非管理員顯示「沒有權限」
   if (!user || user.role !== "ADMIN") {
     return (
       <div className="admin-no-permission">
@@ -62,7 +60,6 @@ export default function Admin() {
     );
   }
 
-  // 1. 強制關台
   async function handleTerminate(streamId) {
     if (!window.confirm("確定要關台嗎？")) return;
     try {
@@ -73,7 +70,6 @@ export default function Admin() {
     }
   }
 
-  // 2. 修改使用者虛擬幣
   async function handleSaveCoins(userId) {
     const parsed = Number(coinInput);
     if (coinInput === "" || !Number.isInteger(parsed) || parsed < 0) {
@@ -85,9 +81,7 @@ export default function Admin() {
         method: "POST",
         body: { coins: parsed },
       });
-      setUsers((prev) =>
-        prev.map((u) => (u.id === userId ? { ...u, coins: updated.coins } : u))
-      );
+      setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, coins: updated.coins } : u)));
       if (Number(user.id) === Number(userId)) {
         setUser((prev) => (prev ? { ...prev, coins: updated.coins } : prev));
       }
@@ -97,7 +91,6 @@ export default function Admin() {
     }
   }
 
-  // 3. 停權 7 天 / 解除停權
   async function handleBan(userId) {
     if (!window.confirm("確定要將此使用者停權 7 天嗎？")) return;
     try {
@@ -120,13 +113,12 @@ export default function Admin() {
     }
   }
 
-  // 4. 處理檢舉（駁回 / 停權）
   async function handleResolveReport(reportId, action) {
     if (action === "BAN" && !window.confirm("確定要將被檢舉人停權嗎？")) return;
     try {
       await api(`/admin/reports/${reportId}/resolve`, {
         method: "POST",
-        body: { action }, // 對應後端 z.enum(["DISMISS", "BAN"])
+        body: { action }, // "DISMISS" or "BAN"
       });
       loadTabData("reports");
     } catch (err) {
@@ -137,7 +129,7 @@ export default function Admin() {
   return (
     <div className="admin-container">
       <div className="admin-header">
-        <h1 style={{ color: "#6366f1" }}>🛡️ 平台管理後台</h1>
+        <h1>🛡️ 平台管理後台</h1>
         <div className="admin-tabs">
           <button
             className={`admin-tab-btn ${tab === "overview" ? "active" : ""}`}
@@ -174,7 +166,6 @@ export default function Admin() {
 
       {busy && <p className="muted-text">資料更新中…</p>}
 
-      {/* 分頁 1：總覽（對應後端 usersTotal / liveNow / streamsToday / reportsOpen） */}
       {tab === "overview" && overview && (
         <div className="overview-grid">
           <div className="stat-card">
@@ -196,7 +187,6 @@ export default function Admin() {
         </div>
       )}
 
-      {/* 分頁 2：直播中 */}
       {tab === "streams" && (
         <div className="admin-table-wrapper">
           <table className="admin-table">
@@ -212,7 +202,9 @@ export default function Admin() {
             <tbody>
               {streams.length === 0 ? (
                 <tr>
-                  <td colSpan="5" className="empty-cell">目前沒有進行中的直播</td>
+                  <td colSpan="5" className="empty-cell">
+                    目前沒有進行中的直播
+                  </td>
                 </tr>
               ) : (
                 streams.map((s) => (
@@ -222,10 +214,7 @@ export default function Admin() {
                     <td>{s.viewerCount ?? s.peakViewers ?? 0}</td>
                     <td>{new Date(s.startedAt).toLocaleString()}</td>
                     <td>
-                      <button
-                        className="btn-admin-danger"
-                        onClick={() => handleTerminate(s.id)}
-                      >
+                      <button className="btn-admin-danger" onClick={() => handleTerminate(s.id)}>
                         強制關台
                       </button>
                     </td>
@@ -237,7 +226,6 @@ export default function Admin() {
         </div>
       )}
 
-      {/* 分頁 3：使用者 */}
       {tab === "users" && (
         <div>
           <form
@@ -254,7 +242,9 @@ export default function Admin() {
               value={userQuery}
               onChange={(e) => setUserQuery(e.target.value)}
             />
-            <button type="submit" className="chat-btn-send">搜尋</button>
+            <button type="submit" className="chat-btn-send">
+              搜尋
+            </button>
           </form>
 
           <div className="admin-table-wrapper">
@@ -271,7 +261,9 @@ export default function Admin() {
               <tbody>
                 {users.length === 0 ? (
                   <tr>
-                    <td colSpan="5" className="empty-cell">查無使用者</td>
+                    <td colSpan="5" className="empty-cell">
+                      查無使用者
+                    </td>
                   </tr>
                 ) : (
                   users.map((u) => {
@@ -283,19 +275,17 @@ export default function Admin() {
                         <td>{u.displayName}</td>
                         <td>
                           {isEditingCoins ? (
-                            <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+                            <div className="admin-coin-edit">
                               <input
                                 type="number"
                                 min="0"
                                 className="chat-input-field"
-                                style={{ width: "100px", padding: "4px 8px" }}
                                 value={coinInput}
                                 onChange={(e) => setCoinInput(e.target.value)}
                               />
                               <button
                                 type="button"
                                 className="chat-btn-send"
-                                style={{ padding: "4px 10px" }}
                                 onClick={() => handleSaveCoins(u.id)}
                               >
                                 儲存
@@ -303,19 +293,17 @@ export default function Admin() {
                               <button
                                 type="button"
                                 className="btn-admin-secondary"
-                                style={{ padding: "4px 10px" }}
                                 onClick={() => setEditingCoinUserId(null)}
                               >
                                 取消
                               </button>
                             </div>
                           ) : (
-                            <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                            <div className="admin-coin-view">
                               <span>💰 {u.coins ?? 0}</span>
                               <button
                                 type="button"
                                 className="btn-admin-secondary"
-                                style={{ padding: "2px 8px", fontSize: "0.8rem" }}
                                 onClick={() => {
                                   setEditingCoinUserId(u.id);
                                   setCoinInput(String(u.coins ?? 0));
@@ -363,7 +351,6 @@ export default function Admin() {
         </div>
       )}
 
-      {/* 分頁 4：檢舉（對應後端 toReportDTO 的 r.reporter 與 r.target） */}
       {tab === "reports" && (
         <div className="admin-table-wrapper">
           <table className="admin-table">
@@ -378,7 +365,9 @@ export default function Admin() {
             <tbody>
               {reports.length === 0 ? (
                 <tr>
-                  <td colSpan="4" className="empty-cell">目前沒有待處理的檢舉</td>
+                  <td colSpan="4" className="empty-cell">
+                    目前沒有待處理的檢舉
+                  </td>
                 </tr>
               ) : (
                 reports.map((r) => (
@@ -408,7 +397,6 @@ export default function Admin() {
         </div>
       )}
 
-      {/* 分頁 5：廣告管理（6-2） */}
       {tab === "ads" && <AdminAds />}
     </div>
   );

@@ -5,7 +5,7 @@ import { requireAuth } from "../middleware/auth.js";
 
 const router = Router();
 
-// 查詢登入者在某位主播頻道的忠誠點數與等級
+// The signed-in user's loyalty points and level in a streamer's channel
 router.get("/:streamerId/points", requireAuth, async (req, res) => {
   const streamerId = Number(req.params.streamerId);
   if (!Number.isInteger(streamerId) || streamerId <= 0) {

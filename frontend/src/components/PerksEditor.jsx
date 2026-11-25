@@ -8,7 +8,9 @@ export default function PerksEditor() {
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    api(`/subscriptions/${user.id}`).then((d) => setPerks(d.perks)).catch(() => {});
+    api(`/subscriptions/${user.id}`)
+      .then((d) => setPerks(d.perks))
+      .catch(() => {});
   }, [user.id]);
 
   async function save() {
@@ -27,10 +29,15 @@ export default function PerksEditor() {
         maxLength={200}
         value={perks}
         placeholder="例如：訂閱者可以點歌、優先回答問題"
-        onChange={(e) => { setPerks(e.target.value); setSaved(false); }}
+        onChange={(e) => {
+          setPerks(e.target.value);
+          setSaved(false);
+        }}
       />
       <div className="form-actions perks-actions">
-        <button className="btn-submit" onClick={save}>儲存</button>
+        <button className="btn-submit" onClick={save}>
+          儲存
+        </button>
         {saved && <span className="perks-saved">✓ 已儲存</span>}
         <span className="perks-hint">{perks.length} / 200</span>
       </div>
