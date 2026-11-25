@@ -11,7 +11,10 @@ function roleOf(participant) {
 
 export default function StageView({ children }) {
   const tracks = useTracks(
-    [{ source: Track.Source.Camera, withPlaceholder: true }],
+    [
+      { source: Track.Source.Camera, withPlaceholder: true },
+      { source: Track.Source.ScreenShare, withPlaceholder: false },
+    ],
     { onlySubscribed: false }
   ).filter((t) => ["host", "costreamer"].includes(roleOf(t.participant)));
 

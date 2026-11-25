@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { LiveKitRoom, RoomAudioRenderer, StartAudio } from "@livekit/components-react";
 import { api } from "../api";
@@ -23,6 +23,10 @@ export default function Watch() {
   const [ended, setEnded] = useState(false);
   const [error, setError] = useState("");
 
+  // 全螢幕狀態與舞台容器 ref
+  const stageRef = useRef(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
   // 檢舉功能狀態
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportReason, setReportReason] = useState("");
@@ -38,6 +42,38 @@ export default function Watch() {
 
   // 4-22 忠誠點數狀態
   const [loyalty, setLoyalty] = useState(null);
+
+  // 監聽瀏覽器全螢幕狀態變化（包含按 ESC 退出）
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      setIsFullscreen(Boolean(fsEl && fsEl === stageRef.current));
+    };
+
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
+      document.removeEventListener("webkitfullscreenchange", onFullscreenChange);
+    };
+  }, []);
+
+  async function toggleFullscreen() {
+    const el = stageRef.current;
+    if (!el) return;
+
+    try {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (el.requestFullscreen) await el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    } catch (err) {
+      console.error("切換全螢幕失敗:", err);
+    }
+  }
 
   // 取得直播資訊和觀眾通行證；登入狀態改變時重拿
   useEffect(() => {
@@ -348,29 +384,40 @@ export default function Watch() {
           )}
 
           {/* 影音主舞台區塊 */}
-          <div className="stage-wrapper">
+          <div className="stage-wrapper" ref={stageRef}>
             {ended ? (
               <div className="stage-ended-cover">
                 <h3>🚫 直播已結束</h3>
                 <p>主播已關閉直播間，感謝你的觀看！</p>
               </div>
             ) : connection ? (
-              <LiveKitRoom
-                data-lk-theme="default"
-                serverUrl={connection.livekitUrl}
-                token={connection.token}
-                connect
-                video={false}
-                audio={false}
-              >
-                <StageView>
-                  <DonationOverlay streamId={id} />
-                  <AdOverlay streamId={id} onPlayingChange={setAdPlaying} />
-                  <FloatingReactions streamId={id} />
-                </StageView>
-                {!adPlaying && <RoomAudioRenderer />}
-                <StartAudio label="🔊 點這裡開啟聲音" />
-              </LiveKitRoom>
+              <>
+                <LiveKitRoom
+                  data-lk-theme="default"
+                  serverUrl={connection.livekitUrl}
+                  token={connection.token}
+                  connect
+                  video={false}
+                  audio={false}
+                >
+                  <StageView>
+                    <DonationOverlay streamId={id} />
+                    <AdOverlay streamId={id} onPlayingChange={setAdPlaying} />
+                    <FloatingReactions streamId={id} />
+                  </StageView>
+                  {!adPlaying && <RoomAudioRenderer />}
+                  <StartAudio label="🔊 點這裡開啟聲音" />
+                </LiveKitRoom>
+
+                <button
+                  type="button"
+                  className="btn-stage-fullscreen"
+                  onClick={toggleFullscreen}
+                  title={isFullscreen ? "退出全螢幕 (ESC)" : "全螢幕觀看"}
+                >
+                  {isFullscreen ? "✕ 退出全螢幕" : "⛶ 全螢幕"}
+                </button>
+              </>
             ) : (
               <div className="stage-loading-cover">⚡ 正在連線至直播間…</div>
             )}
