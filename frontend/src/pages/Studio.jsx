@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
-import { LiveKitRoom, ControlBar, RoomAudioRenderer } from "@livekit/components-react";
+import {
+  LiveKitRoom,
+  ControlBar,
+  RoomAudioRenderer,
+  TrackToggle,
+} from "@livekit/components-react";
+import { Track } from "livekit-client";
 import { api } from "../api";
 import { socket } from "../socket";
 import { useAuth } from "../auth/AuthContext";
@@ -315,7 +321,26 @@ export default function Studio() {
                 <DonationOverlay streamId={Number(stream.id)} />
                 <FloatingReactions streamId={Number(stream.id)} />
               </StageView>
-              <ControlBar controls={{ camera: true, microphone: true, screenShare: false, leave: false }} />
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "8px",
+                  flexWrap: "wrap",
+                }}
+              >
+                <ControlBar
+                  controls={{ camera: true, microphone: true, screenShare: false, leave: false }}
+                />
+                <TrackToggle
+                  className="lk-button"
+                  source={Track.Source.ScreenShare}
+                  captureOptions={{ audio: true }}
+                >
+                  🖥️ 分享畫面與系統音訊
+                </TrackToggle>
+              </div>
               <RoomAudioRenderer />
             </LiveKitRoom>
           </div>
