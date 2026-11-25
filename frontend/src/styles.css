@@ -2078,19 +2078,21 @@
 .floating-reactions-layer {
   position: absolute;
   right: 16px;
-  bottom: 56px;
-  width: 80px;
-  height: 220px;
+  bottom: 64px;
+  width: 120px;
+  height: 260px;
   pointer-events: none;
-  overflow: hidden;
-  z-index: 20;
+  overflow: visible;
+  z-index: 30;
 }
 
 .floating-reaction-item {
   position: absolute;
-  bottom: 0;
+  bottom: 12px;
   font-size: 1.75rem;
+  line-height: 1;
   user-select: none;
+  will-change: transform, opacity;
   animation: floatUpReaction 2.2s ease-out forwards;
 }
 
@@ -2110,4 +2112,182 @@
     transform: translateY(-190px) translateX(8px) scale(0.95);
     opacity: 0;
   }
+}
+/* 儲值功能 */
+.topup-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(9, 13, 22, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.topup-modal {
+  width: 100%;
+  max-width: 400px;
+  background: #161b26;
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  border-radius: 14px;
+  padding: 22px;
+  color: #f1f5f9;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+}
+
+.topup-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.topup-modal-header h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: #f8fafc;
+}
+
+.topup-modal-close {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.topup-modal-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+}
+
+.topup-modal-subtitle {
+  margin: 0 0 16px;
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.topup-balance-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #0f131c;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.topup-balance-label {
+  display: block;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  margin-bottom: 2px;
+}
+
+.topup-balance-value {
+  font-size: 1rem;
+  color: #e2e8f0;
+}
+
+.topup-balance-value.highlight {
+  color: #818cf8;
+}
+
+.topup-balance-arrow {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.topup-option-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.topup-option-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px 10px;
+  background: #1e2433;
+  border: 1.5px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  color: #e2e8f0;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.topup-option-card:hover:not(:disabled) {
+  border-color: rgba(99, 102, 241, 0.6);
+  background: #232a3d;
+}
+
+.topup-option-card.active {
+  border-color: #6366f1;
+  background: rgba(99, 102, 241, 0.16);
+  box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.35);
+}
+
+.topup-option-amount {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.topup-option-card.active .topup-option-amount {
+  color: #a5b4fc;
+}
+
+.topup-option-unit {
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+.topup-modal-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.topup-btn-cancel,
+.topup-btn-confirm {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: background 0.15s ease;
+}
+
+.topup-btn-cancel {
+  background: #262d3d;
+  color: #cbd5e1;
+}
+
+.topup-btn-cancel:hover:not(:disabled) {
+  background: #323b4f;
+}
+
+.topup-btn-confirm {
+  background: #6366f1;
+  color: #ffffff;
+}
+
+.topup-btn-confirm:hover:not(:disabled) {
+  background: #4f46e5;
+}
+
+.topup-btn-cancel:disabled,
+.topup-btn-confirm:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
