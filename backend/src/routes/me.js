@@ -86,4 +86,18 @@ function countBy(list, keyFn) {
   return [...map].map(([key, count]) => ({ key, count })).sort((a, b) => b.count - a.count);
 }
 
+// 模擬儲值虛擬幣
+router.post("/topup", requireAuth, async (req, res) => {
+  const { amount } = z.object({
+    amount: z.number().int().min(100).max(10000),
+  }).parse(req.body);
+
+  const user = await prisma.user.update({
+    where: { id: req.user.id },
+    data: { coins: { increment: amount } },
+  });
+
+  res.json({ coins: user.coins });
+});
+
 export default router;
