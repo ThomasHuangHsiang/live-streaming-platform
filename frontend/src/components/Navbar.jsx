@@ -9,6 +9,21 @@ export default function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const [myLiveStream, setMyLiveStream] = useState(null);
+  const [showTopup, setShowTopup] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function handleTopup(amount) {
+    setBusy(true);
+    try {
+      const data = await api("/me/topup", { method: "POST", body: { amount } });
+      setUser((prev) => (prev ? { ...prev, coins: data.coins } : prev));
+      setShowTopup(false);
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   useEffect(() => {
     if (!user) {
@@ -30,7 +45,7 @@ export default function Navbar() {
 
     const onCoinsUpdated = (data) => {
       if (typeof data?.coins === "number") {
-        setUser({ ...user, coins: data.coins });
+        setUser((prev) => (prev ? { ...prev, coins: data.coins } : prev));
       }
     };
 
@@ -54,6 +69,7 @@ export default function Navbar() {
   function handleLogout() {
     logout();
     setMyLiveStream(null);
+    setShowTopup(false);
     navigate("/login");
   }
 
@@ -82,9 +98,34 @@ export default function Navbar() {
               📊 我的數據
             </Link>
 
-            <span className="nav-item coins" title="目前虛擬幣">
-              💰 {user.coins ?? 0}
-            </span>
+            <div className="coin-wrapper">
+              <button
+                type="button"
+                className="nav-item coins coin-btn"
+                onClick={() => setShowTopup((v) => !v)}
+                title="點擊儲值虛擬幣"
+              >
+                💰 {user.coins ?? 0} <span className="coin-plus">+</span>
+              </button>
+
+              {showTopup && (
+                <div className="topup-menu">
+                  <p className="topup-title">模擬儲值（測試用）</p>
+                  <div className="topup-grid">
+                    {[100, 500, 1000, 5000].map((amt) => (
+                      <button
+                        key={amt}
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleTopup(amt)}
+                      >
+                        +{amt} 幣
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
             <Link to={`/u/${user.username}`} className="nav-item user-name">
               👤 {user.displayName || user.username}
