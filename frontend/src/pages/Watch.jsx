@@ -7,6 +7,7 @@ import { useAuth } from "../auth/AuthContext";
 import StageView from "../components/StageView";
 import ChatBox from "../components/ChatBox";
 import DonationOverlay from "../components/DonationOverlay";
+import FloatingReactions from "../components/FloatingReactions";
 import SubscribeButton from "../components/SubscribeButton";
 import PollCard from "../components/PollCard";
 import RaffleCard from "../components/RaffleCard";
@@ -317,6 +318,7 @@ export default function Watch() {
                 <StageView>
                   <DonationOverlay streamId={id} />
                   <AdOverlay streamId={id} onPlayingChange={setAdPlaying} />
+                  <FloatingReactions streamId={id} />
                 </StageView>
                 {!adPlaying && <RoomAudioRenderer />}
                 <StartAudio label="🔊 點這裡開啟聲音" />

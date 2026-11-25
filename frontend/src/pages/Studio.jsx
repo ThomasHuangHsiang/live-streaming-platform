@@ -7,6 +7,7 @@ import { useAuth } from "../auth/AuthContext";
 import StageView from "../components/StageView";
 import ChatBox from "../components/ChatBox";
 import DonationOverlay from "../components/DonationOverlay";
+import FloatingReactions from "../components/FloatingReactions";
 import PollCard from "../components/PollCard";
 import RafflePanel from "../components/RafflePanel";
 import AdBreakPanel from "../components/AdBreakPanel";
@@ -312,6 +313,7 @@ export default function Studio() {
             >
               <StageView>
                 <DonationOverlay streamId={Number(stream.id)} />
+                <FloatingReactions streamId={Number(stream.id)} />
               </StageView>
               <ControlBar controls={{ camera: true, microphone: true, screenShare: false, leave: false }} />
               <RoomAudioRenderer />
