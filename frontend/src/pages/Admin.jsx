@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import { useAuth } from "../auth/AuthContext";
+import AdminAds from "../components/AdminAds";
 
 export default function Admin() {
   const { user, setUser, loading } = useAuth();
@@ -161,6 +162,12 @@ export default function Admin() {
             onClick={() => setTab("reports")}
           >
             檢舉
+          </button>
+          <button
+            className={`admin-tab-btn ${tab === "ads" ? "active" : ""}`}
+            onClick={() => setTab("ads")}
+          >
+            廣告
           </button>
         </div>
       </div>
@@ -400,6 +407,9 @@ export default function Admin() {
           </table>
         </div>
       )}
+
+      {/* 分頁 5：廣告管理（6-2） */}
+      {tab === "ads" && <AdminAds />}
     </div>
   );
 }

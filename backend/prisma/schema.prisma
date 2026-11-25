@@ -78,6 +78,7 @@ model CoStreamInvite {
 }
 
 model User {
+  adImpressions         AdImpression[]
   id                    Int              @id @default(autoincrement())
   username              String           @unique @db.VarChar(32)
   passwordHash          String
@@ -109,6 +110,7 @@ model User {
 }
 
 model Stream {
+  adImpressions   AdImpression[]
   id              Int              @id @default(autoincrement())
   hostId          Int
   host            User             @relation(fields: [hostId], references: [id])
@@ -242,4 +244,38 @@ model RaffleEntry {
   user     User   @relation(fields: [userId], references: [id])
 
   @@unique([raffleId, userId])
+}
+
+// ---------- 6-2 廣告 ----------
+enum AdKind {
+  PLATFORM
+  STREAMER
+}
+
+// 管理員上傳的廣告影片；影片檔存在 uploads/ads/，這裡只記檔名
+model Ad {
+  id          Int            @id @default(autoincrement())
+  sponsor     String         @db.VarChar(50)
+  slogan      String         @default("") @db.VarChar(100)
+  videoFile   String         @db.VarChar(100)
+  durationSec Int
+  active      Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  impressions AdImpression[]
+}
+
+// 一筆 = 一位觀眾被播了一次廣告（訪客的 userId 是空的）
+model AdImpression {
+  id          Int       @id @default(autoincrement())
+  adId        Int
+  ad          Ad        @relation(fields: [adId], references: [id])
+  kind        AdKind
+  streamId    Int
+  stream      Stream    @relation(fields: [streamId], references: [id])
+  userId      Int?
+  user        User?     @relation(fields: [userId], references: [id])
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  @@index([streamId])
 }
