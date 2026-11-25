@@ -9,6 +9,7 @@ import ChatBox from "../components/ChatBox";
 import DonationOverlay from "../components/DonationOverlay";
 import SubscribeButton from "../components/SubscribeButton";
 import PollCard from "../components/PollCard";
+import RaffleCard from "../components/RaffleCard";
 
 export default function Watch() {
   const id = Number(useParams().streamId);
@@ -349,6 +350,7 @@ export default function Watch() {
           )}
 
           <PollCard streamId={id} />
+          <RaffleCard streamId={id} />
           <ChatBox streamId={id} />
         </div>
       </div>

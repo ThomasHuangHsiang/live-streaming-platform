@@ -8,6 +8,7 @@ import StageView from "../components/StageView";
 import ChatBox from "../components/ChatBox";
 import DonationOverlay from "../components/DonationOverlay";
 import PollCard from "../components/PollCard";
+import RafflePanel from "../components/RafflePanel";
 
 export default function Studio() {
   const { user, setUser, loading } = useAuth();
@@ -437,6 +438,8 @@ export default function Studio() {
               </div>
             </div>
           )}
+          {/* 6-3 抽獎（原主播專屬） */}
+          {!isGuest && <RafflePanel streamId={Number(stream.id)} />}
         </section>
 
         {/* 右側投票卡片與聊天室 */}
