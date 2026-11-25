@@ -3,7 +3,7 @@ import { api } from "../api";
 import { useAuth } from "../auth/AuthContext";
 
 export default function Admin() {
-  const { user, loading } = useAuth();
+  const { user, setUser, loading } = useAuth();
   const [tab, setTab] = useState("overview"); // overview | streams | users | reports
 
   // 各分頁資料狀態
@@ -14,9 +14,14 @@ export default function Admin() {
   const [reports, setReports] = useState([]);
   const [busy, setBusy] = useState(false);
 
+  // 修改虛擬幣狀態
+  const [editingCoinUserId, setEditingCoinUserId] = useState(null);
+  const [coinInput, setCoinInput] = useState("");
+
   // 切換分頁時自動載入對應資料
   useEffect(() => {
     if (!user || user.role !== "ADMIN") return;
+    setEditingCoinUserId(null);
     loadTabData(tab);
   }, [tab, user]);
 
@@ -67,7 +72,31 @@ export default function Admin() {
     }
   }
 
-  // 2. 停權 7 天 / 解除停權
+  // 2. 修改使用者虛擬幣
+  async function handleSaveCoins(userId) {
+    const parsed = Number(coinInput);
+    if (coinInput === "" || !Number.isInteger(parsed) || parsed < 0) {
+      alert("請輸入 0 以上的整數金額");
+      return;
+    }
+    try {
+      const updated = await api(`/admin/users/${userId}/coins`, {
+        method: "POST",
+        body: { coins: parsed },
+      });
+      setUsers((prev) =>
+        prev.map((u) => (u.id === userId ? { ...u, coins: updated.coins } : u))
+      );
+      if (Number(user.id) === Number(userId)) {
+        setUser((prev) => (prev ? { ...prev, coins: updated.coins } : prev));
+      }
+      setEditingCoinUserId(null);
+    } catch (err) {
+      alert(err.message || "修改虛擬幣失敗");
+    }
+  }
+
+  // 3. 停權 7 天 / 解除停權
   async function handleBan(userId) {
     if (!window.confirm("確定要將此使用者停權 7 天嗎？")) return;
     try {
@@ -90,7 +119,7 @@ export default function Admin() {
     }
   }
 
-  // 3. 處理檢舉（駁回 / 停權）
+  // 4. 處理檢舉（駁回 / 停權）
   async function handleResolveReport(reportId, action) {
     if (action === "BAN" && !window.confirm("確定要將被檢舉人停權嗎？")) return;
     try {
@@ -208,6 +237,7 @@ export default function Admin() {
             className="admin-search-bar"
             onSubmit={(e) => {
               e.preventDefault();
+              setEditingCoinUserId(null);
               loadTabData("users", userQuery);
             }}
           >
@@ -226,6 +256,7 @@ export default function Admin() {
                 <tr>
                   <th>帳號</th>
                   <th>名字</th>
+                  <th>虛擬幣</th>
                   <th>狀態</th>
                   <th>操作</th>
                 </tr>
@@ -233,15 +264,61 @@ export default function Admin() {
               <tbody>
                 {users.length === 0 ? (
                   <tr>
-                    <td colSpan="4" className="empty-cell">查無使用者</td>
+                    <td colSpan="5" className="empty-cell">查無使用者</td>
                   </tr>
                 ) : (
                   users.map((u) => {
                     const isBanned = u.bannedUntil && new Date(u.bannedUntil) > new Date();
+                    const isEditingCoins = editingCoinUserId === u.id;
                     return (
                       <tr key={u.id}>
                         <td>@{u.username}</td>
                         <td>{u.displayName}</td>
+                        <td>
+                          {isEditingCoins ? (
+                            <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+                              <input
+                                type="number"
+                                min="0"
+                                className="chat-input-field"
+                                style={{ width: "100px", padding: "4px 8px" }}
+                                value={coinInput}
+                                onChange={(e) => setCoinInput(e.target.value)}
+                              />
+                              <button
+                                type="button"
+                                className="chat-btn-send"
+                                style={{ padding: "4px 10px" }}
+                                onClick={() => handleSaveCoins(u.id)}
+                              >
+                                儲存
+                              </button>
+                              <button
+                                type="button"
+                                className="btn-admin-secondary"
+                                style={{ padding: "4px 10px" }}
+                                onClick={() => setEditingCoinUserId(null)}
+                              >
+                                取消
+                              </button>
+                            </div>
+                          ) : (
+                            <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                              <span>💰 {u.coins ?? 0}</span>
+                              <button
+                                type="button"
+                                className="btn-admin-secondary"
+                                style={{ padding: "2px 8px", fontSize: "0.8rem" }}
+                                onClick={() => {
+                                  setEditingCoinUserId(u.id);
+                                  setCoinInput(String(u.coins ?? 0));
+                                }}
+                              >
+                                修改
+                              </button>
+                            </div>
+                          )}
+                        </td>
                         <td>
                           {isBanned ? (
                             <span className="badge-banned">

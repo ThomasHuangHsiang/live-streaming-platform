@@ -10,8 +10,13 @@ router.use(requireAuth, requireAdmin);   // 這個檔案的每一支 API 都要�
 
 const shortUser = (u) => ({ id: u.id, username: u.username, displayName: u.displayName });
 
-// 管理員看使用者時，要多看到停權狀態
-const adminUser = (u) => ({ ...publicUser(u), bannedUntil: u.bannedUntil, createdAt: u.createdAt });
+// 管理員看使用者時，要多看到虛擬幣與停權狀態
+const adminUser = (u) => ({
+  ...publicUser(u),
+  coins: u.coins,
+  bannedUntil: u.bannedUntil,
+  createdAt: u.createdAt,
+});
 
 // 停權：設定到期時間；他正在直播的話順便關台
 async function banUser(userId, days) {
@@ -67,6 +72,22 @@ router.get("/users", async (req, res) => {
     take: 50,
   });
   res.json(users.map(adminUser));
+});
+
+router.post("/users/:id/coins", async (req, res) => {
+  const { coins } = z.object({
+    coins: z.number().int().min(0).max(100000000),
+  }).parse(req.body);
+
+  const targetId = Number(req.params.id);
+  const target = await prisma.user.findUnique({ where: { id: targetId } });
+  if (!target) throw new ApiError(404, "NOT_FOUND", "找不到這個使用者");
+
+  const user = await prisma.user.update({
+    where: { id: targetId },
+    data: { coins },
+  });
+  res.json(adminUser(user));
 });
 
 router.post("/users/:id/ban", async (req, res) => {
