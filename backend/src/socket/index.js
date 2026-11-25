@@ -2,6 +2,7 @@ import { Server } from "socket.io";
 import { prisma } from "../lib/prisma.js";
 import { getUserFromToken, isBanned } from "../middleware/auth.js";
 import { isSubscribed } from "../lib/subscriptions.js";
+import { joinRaffleByKeyword } from "../lib/raffles.js";
 
 export let io;
 export const streamRoom = (id) => `stream:${id}`;
@@ -125,6 +126,8 @@ export function initSocket(server) {
       });
       const rewards = await getChatRewards(user.id, stream); // ← 補上這一行
       io.to(streamRoom(stream.id)).emit("chat:message", toChatDTO(msg, rewards));
+      const raffleId = await joinRaffleByKeyword(stream.id, stream.hostId, user.id, text);
+      if (raffleId) socket.emit("raffle:entered", { raffleId });
     }));
 
     // 斷線時更新他所在直播間的人數

@@ -256,3 +256,19 @@ Authorization: Bearer {{loginB.response.body.$.token}}
 Content-Type: application/json
 
 { "perks": "訂閱者可以點歌" }
+
+### A 發起關鍵字抽獎（streamId 換成 A 的直播編號）
+# @name raffle
+POST {{base}}/raffles
+Authorization: Bearer {{loginA.response.body.$.token}}
+Content-Type: application/json
+
+{ "streamId": 3, "prize": "簽名照", "eligibility": "KEYWORD", "keyword": "我要抽", "subMultiplier": 3 }
+
+### 目前的抽獎
+GET {{base}}/raffles/active?streamId=3
+Authorization: Bearer {{loginA.response.body.$.token}}
+
+### A 開獎
+POST {{base}}/raffles/1/draw
+Authorization: Bearer {{loginA.response.body.$.token}}
