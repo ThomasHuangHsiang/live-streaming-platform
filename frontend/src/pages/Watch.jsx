@@ -165,108 +165,156 @@ export default function Watch() {
       <div className="watch-layout">
         <section>
           {/* 直播頂部資訊欄 */}
-          <div className="watch-stream-header">
-            <h2 className="watch-stream-title">
+          <div
+            className="watch-stream-header"
+            style={{
+              flexDirection: "column",
+              alignItems: "stretch",
+              gap: "12px",
+            }}
+          >
+            {/* 第一列：直播標題 */}
+            <h2
+              className="watch-stream-title"
+              style={{
+                margin: 0,
+                wordBreak: "break-word",
+              }}
+            >
               {!ended && <span className="live-dot"></span>}
               {stream.title}
             </h2>
-            <div className="watch-host-info">
-              <span>主播：</span>
-              <Link
-                to={`/u/${stream.host.username}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="watch-host-name host-link"
-              >
-                {stream.host.displayName}
-              </Link>
 
-              {/* 6-1-5 訂閱按鈕 */}
-              <SubscribeButton streamerId={stream.host.id} />
-
-              {/* 4-18 打賞按鈕與面板 */}
-              <div style={{ position: "relative", display: "inline-block", marginLeft: "12px" }}>
-                {!user ? (
-                  <button
-                    type="button"
-                    className="btn-donate"
-                    onClick={() => navigate("/login")}
-                  >
-                    登入後打賞
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="btn-donate"
-                    onClick={() => {
-                      setShowDonatePanel((prev) => !prev);
-                      setShowReportModal(false);
-                      setDonateError("");
-                    }}
-                  >
-                    💰 打賞
-                  </button>
-                )}
-
-                {user && showDonatePanel && (
-                  <form className="donate-panel" onSubmit={handleDonateSubmit}>
-                    <div className="donate-amounts">
-                      {[10, 50, 100, 500].map((amt) => (
-                        <button
-                          type="button"
-                          key={amt}
-                          className={`donate-amt-btn ${donateAmount === amt ? "active" : ""}`}
-                          onClick={() => setDonateAmount(amt)}
-                        >
-                          {amt} 幣
-                        </button>
-                      ))}
-                    </div>
-
-                    <input
-                      type="text"
-                      className="chat-input-field"
-                      placeholder="留一句話（50 字內）"
-                      value={donateMessage}
-                      onChange={(e) => setDonateMessage(e.target.value)}
-                      maxLength={50}
-                    />
-
-                    {donateError && <p className="donate-error">{donateError}</p>}
-
-                    <div style={{ display: "flex", gap: "8px" }}>
-                      <button
-                        type="submit"
-                        className="btn-donate-submit"
-                        style={{ flex: 1 }}
-                        disabled={donating}
-                      >
-                        {donating ? "送出中..." : `送出 ${donateAmount} 幣`}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-admin-secondary"
-                        onClick={() => setShowDonatePanel(false)}
-                      >
-                        取消
-                      </button>
-                    </div>
-                  </form>
-                )}
-              </div>
-
-              <button
-                type="button"
-                className="btn-report-stream"
-                style={{ marginLeft: "12px" }}
-                onClick={() => {
-                  setShowReportModal((prev) => !prev);
-                  setShowDonatePanel(false);
-                  setReportMsg("");
+            {/* 第二列：主播名稱、訂閱、打賞、檢舉 */}
+            <div
+              className="watch-host-info"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
+                gap: "12px",
+                width: "100%",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                  flexWrap: "wrap",
                 }}
               >
-                🚩 檢舉
-              </button>
+                <span style={{ whiteSpace: "nowrap" }}>
+                  主播：
+                  <Link
+                    to={`/u/${stream.host.username}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="watch-host-name host-link"
+                  >
+                    {stream.host.displayName}
+                  </Link>
+                </span>
+
+                {/* 6-1-5 訂閱按鈕 */}
+                <SubscribeButton streamerId={stream.host.id} />
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                  flexWrap: "wrap",
+                }}
+              >
+                {/* 4-18 打賞按鈕與面板 */}
+                <div style={{ position: "relative", display: "inline-block" }}>
+                  {!user ? (
+                    <button
+                      type="button"
+                      className="btn-donate"
+                      style={{ whiteSpace: "nowrap" }}
+                      onClick={() => navigate("/login")}
+                    >
+                      登入後打賞
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn-donate"
+                      style={{ whiteSpace: "nowrap" }}
+                      onClick={() => {
+                        setShowDonatePanel((prev) => !prev);
+                        setShowReportModal(false);
+                        setDonateError("");
+                      }}
+                    >
+                      💰 打賞
+                    </button>
+                  )}
+
+                  {user && showDonatePanel && (
+                    <form className="donate-panel" onSubmit={handleDonateSubmit}>
+                      <div className="donate-amounts">
+                        {[10, 50, 100, 500].map((amt) => (
+                          <button
+                            type="button"
+                            key={amt}
+                            className={`donate-amt-btn ${donateAmount === amt ? "active" : ""}`}
+                            onClick={() => setDonateAmount(amt)}
+                          >
+                            {amt} 幣
+                          </button>
+                        ))}
+                      </div>
+
+                      <input
+                        type="text"
+                        className="chat-input-field"
+                        placeholder="留一句話（50 字內）"
+                        value={donateMessage}
+                        onChange={(e) => setDonateMessage(e.target.value)}
+                        maxLength={50}
+                      />
+
+                      {donateError && <p className="donate-error">{donateError}</p>}
+
+                      <div style={{ display: "flex", gap: "8px" }}>
+                        <button
+                          type="submit"
+                          className="btn-donate-submit"
+                          style={{ flex: 1 }}
+                          disabled={donating}
+                        >
+                          {donating ? "送出中..." : `送出 ${donateAmount} 幣`}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-admin-secondary"
+                          onClick={() => setShowDonatePanel(false)}
+                        >
+                          取消
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  className="btn-report-stream"
+                  style={{ whiteSpace: "nowrap" }}
+                  onClick={() => {
+                    setShowReportModal((prev) => !prev);
+                    setShowDonatePanel(false);
+                    setReportMsg("");
+                  }}
+                >
+                  🚩 檢舉
+                </button>
+              </div>
             </div>
           </div>
 
