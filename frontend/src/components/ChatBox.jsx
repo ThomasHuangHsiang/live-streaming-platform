@@ -9,6 +9,8 @@ const BADGE_MAP = {
   SUBSCRIBER: { label: "訂閱", className: "badge-subscriber" },
 };
 
+const REACTION_EMOJIS = ["❤️", "👏", "🔥", "🎉"];
+
 export default function ChatBox({ streamId }) {
   const { user } = useAuth();
   const [messages, setMessages] = useState([]);
@@ -54,6 +56,10 @@ export default function ChatBox({ streamId }) {
     setError("");
     socket.emit("chat:send", { streamId, text });
     setText("");
+  }
+
+  function sendReaction(emoji) {
+    socket.emit("reaction:send", { streamId, emoji });
   }
 
   return (
@@ -102,6 +108,35 @@ export default function ChatBox({ streamId }) {
 
       {/* 底部發送區塊 */}
       <div className="chat-footer">
+        {/* 浮動表情連擊列 */}
+        <div
+          className="reaction-bar"
+          style={{
+            display: "flex",
+            gap: "6px",
+            marginBottom: "8px",
+            justifyContent: "space-between",
+          }}
+        >
+          {REACTION_EMOJIS.map((emoji) => (
+            <button
+              key={emoji}
+              type="button"
+              className="btn-admin-secondary"
+              style={{
+                flex: 1,
+                padding: "4px 0",
+                fontSize: "1.1rem",
+                cursor: "pointer",
+              }}
+              onClick={() => sendReaction(emoji)}
+              title={`發送 ${emoji}`}
+            >
+              {emoji}
+            </button>
+          ))}
+        </div>
+
         {user ? (
           <form className="chat-input-form" onSubmit={send}>
             <input
