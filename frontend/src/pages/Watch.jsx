@@ -10,6 +10,7 @@ import DonationOverlay from "../components/DonationOverlay";
 import SubscribeButton from "../components/SubscribeButton";
 import PollCard from "../components/PollCard";
 import RaffleCard from "../components/RaffleCard";
+import AdOverlay from "../components/AdOverlay";
 
 export default function Watch() {
   const id = Number(useParams().streamId);
@@ -17,6 +18,7 @@ export default function Watch() {
   const { user, setUser } = useAuth();
   const [stream, setStream] = useState(null);
   const [connection, setConnection] = useState(null);
+  const [adPlaying, setAdPlaying] = useState(false);   // 6-2 廣告播放中，直播靜音
   const [ended, setEnded] = useState(false);
   const [error, setError] = useState("");
 
@@ -314,8 +316,9 @@ export default function Watch() {
               >
                 <StageView>
                   <DonationOverlay streamId={id} />
+                  <AdOverlay streamId={id} onPlayingChange={setAdPlaying} />
                 </StageView>
-                <RoomAudioRenderer />
+                {!adPlaying && <RoomAudioRenderer />}
                 <StartAudio label="🔊 點這裡開啟聲音" />
               </LiveKitRoom>
             ) : (
