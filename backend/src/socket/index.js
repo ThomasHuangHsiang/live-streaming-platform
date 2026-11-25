@@ -8,6 +8,8 @@ export let io;
 export const streamRoom = (id) => `stream:${id}`;
 export const viewerCount = (id) => io?.sockets.adapter.rooms.get(streamRoom(id))?.size ?? 0;
 
+const ALLOWED_REACTIONS = new Set(["❤️", "👏", "🔥", "🎉"]);
+
 export function toChatDTO(m, { badges = [], nameColor = null } = {}) {
   return {
     id: m.id, streamId: m.streamId, text: m.text, createdAt: m.createdAt,
@@ -124,10 +126,27 @@ export function initSocket(server) {
       const msg = await prisma.chatMessage.create({
         data: { streamId: stream.id, userId: user.id, text }, include: { user: true },
       });
-      const rewards = await getChatRewards(user.id, stream); // ← 補上這一行
+      const rewards = await getChatRewards(user.id, stream);
       io.to(streamRoom(stream.id)).emit("chat:message", toChatDTO(msg, rewards));
       const raffleId = await joinRaffleByKeyword(stream.id, stream.hostId, user.id, text);
       if (raffleId) socket.emit("raffle:entered", { raffleId });
+    }));
+
+    // 無狀態浮動表情連擊（不寫入資料庫，直接廣播給同直播間所有人）
+    socket.on("reaction:send", safe(socket, async ({ streamId, emoji }) => {
+      const sid = Number(streamId);
+      if (!Number.isInteger(sid) || sid <= 0) return;
+      if (!ALLOWED_REACTIONS.has(emoji)) return;
+
+      const now = Date.now();
+      if (now - (socket.data.lastReactionAt ?? 0) < 80) return;
+      socket.data.lastReactionAt = now;
+
+      io.to(streamRoom(sid)).emit("reaction:new", {
+        id: `${now}-${Math.random().toString(36).slice(2, 7)}`,
+        streamId: sid,
+        emoji,
+      });
     }));
 
     // 斷線時更新他所在直播間的人數
