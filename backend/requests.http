@@ -4,7 +4,7 @@
 POST {{base}}/auth/register
 Content-Type: application/json
 
-{ "username": "123", "password": "123456", "displayName": "11",
+{ "username": "1234", "password": "123456", "displayName": "11",
   "gender": "MALE", "birthYear": 2003, "country": "TW" }
 
 ### 登入

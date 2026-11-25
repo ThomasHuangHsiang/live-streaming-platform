@@ -13,6 +13,9 @@ import pollRoutes from "./routes/polls.js";
 import channelRoutes from "./routes/channels.js";
 import subscriptionRoutes from "./routes/subscriptions.js";
 import raffleRoutes from "./routes/raffles.js";
+import adRoutes from "./routes/ads.js";
+import adminAdRoutes from "./routes/adminAds.js";
+import { UPLOAD_DIR } from "./lib/ads.js";
 
 
 export const app = express();
@@ -27,9 +30,12 @@ app.use("/api/users", userRoutes);
 app.use("/api/streams", streamRoutes);
 app.use("/api/invites", inviteRoutes);            // 加在 app.use("/api/streams", ...) 下面
 app.use("/api/reports", reportRoutes);
+app.use("/api/admin/ads", adminAdRoutes);        // 6-2 一定要放在 /api/admin 前面
 app.use("/api/admin", adminRoutes);
 app.use("/api/polls", pollRoutes);
 app.use("/api/channels", channelRoutes);
 app.use("/api/subscriptions", subscriptionRoutes);
 app.use("/api/raffles", raffleRoutes);
+app.use("/api/ads", adRoutes);
+app.use("/api/uploads", express.static(UPLOAD_DIR, { maxAge: "7d" }));   // 6-2 廣告影片
 app.use(errorHandler);   // 一定放最後

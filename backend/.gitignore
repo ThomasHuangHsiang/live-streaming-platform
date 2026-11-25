@@ -3,3 +3,6 @@ node_modules
 .env
 
 /src/generated/prisma
+
+# 6-2 上傳的廣告影片（不進 GitHub）
+uploads/

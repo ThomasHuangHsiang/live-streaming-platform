@@ -40,6 +40,8 @@ services:
       DATABASE_URL: mysql://root:${MYSQL_ROOT_PASSWORD}@mysql:3306/live
     ports:
       - "127.0.0.1:3000:3000"
+    volumes:
+      - ad_uploads:/app/uploads     # 6-2 廣告影片
     depends_on:
       mysql:
         condition: service_healthy
@@ -49,3 +51,4 @@ volumes:
   caddy_data:
   caddy_config:
   mysql_data:
+  ad_uploads:
