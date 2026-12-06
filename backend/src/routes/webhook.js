@@ -5,7 +5,8 @@ import { endStream } from "../services/streams.js";
 
 const router = Router();
 
-// 要用 express.raw 拿到原始內容，才能驗證是不是真的 LiveKit 送來的
+// LiveKit webhooks: end streams when rooms close and record viewer sessions for audience stats.
+// express.raw keeps the original body, which is required to verify the signature.
 router.post("/webhook", express.raw({ type: "application/webhook+json" }), async (req, res) => {
   const event = await webhookReceiver().receive(req.body.toString(), req.get("Authorization"));
   const streamId = Number(event.room?.name?.replace("stream-", ""));
@@ -23,7 +24,10 @@ router.post("/webhook", express.raw({ type: "application/webhook+json" }), async
     await prisma.watchSession.create({ data: { streamId, identity, userId } });
   }
   if (event.event === "participant_left" && isViewer) {
-    await prisma.watchSession.updateMany({ where: { streamId, identity, leftAt: null }, data: { leftAt: new Date() } });
+    await prisma.watchSession.updateMany({
+      where: { streamId, identity, leftAt: null },
+      data: { leftAt: new Date() },
+    });
   }
   res.sendStatus(200);
 });

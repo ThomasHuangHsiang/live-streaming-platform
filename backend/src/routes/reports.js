@@ -7,11 +7,13 @@ import { requireAuth } from "../middleware/auth.js";
 const router = Router();
 
 router.post("/", requireAuth, async (req, res) => {
-  const { targetUserId, streamId, reason } = z.object({
-    targetUserId: z.number().int(),
-    streamId: z.number().int().optional(),
-    reason: z.string().min(1).max(200),
-  }).parse(req.body);
+  const { targetUserId, streamId, reason } = z
+    .object({
+      targetUserId: z.number().int(),
+      streamId: z.number().int().optional(),
+      reason: z.string().min(1).max(200),
+    })
+    .parse(req.body);
 
   if (targetUserId === req.user.id) throw new ApiError(400, "VALIDATION_ERROR", "不能檢舉自己");
   const target = await prisma.user.findUnique({ where: { id: targetUserId } });

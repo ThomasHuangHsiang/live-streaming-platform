@@ -13,7 +13,7 @@ export default function SubscribeButton({ streamerId }) {
 
   const load = () => api(`/subscriptions/${streamerId}`).then(setInfo);
 
-  // 登入狀態改變時重抓，「我的訂閱」才會正確
+  // Reload when the signed-in user changes so `mine` is accurate.
   useEffect(() => {
     load().catch((e) => setError(e.message));
   }, [streamerId, user?.id]);
@@ -27,7 +27,7 @@ export default function SubscribeButton({ streamerId }) {
     setError("");
     try {
       const data = await api(`/subscriptions/${streamerId}`, { method: "POST" });
-      setUser({ ...user, coins: data.coins });   // 導覽列的餘額跟著更新
+      setUser({ ...user, coins: data.coins });
       await load();
     } catch (e) {
       setError(e.message);
@@ -41,7 +41,9 @@ export default function SubscribeButton({ streamerId }) {
       <span className="subscribe-count">👥 {info.subscriberCount} 位訂閱者</span>
 
       {isSelf ? null : !user ? (
-        <Link to="/login" className="subscribe-login">登入後訂閱 →</Link>
+        <Link to="/login" className="subscribe-login">
+          登入後訂閱 →
+        </Link>
       ) : (
         <>
           <button
@@ -49,9 +51,15 @@ export default function SubscribeButton({ streamerId }) {
             disabled={busy}
             onClick={subscribe}
           >
-            {busy ? "處理中…" : info.mine ? `續訂 ${info.price} 幣` : `⭐ 訂閱 ${info.price} 幣 / ${info.days} 天`}
+            {busy
+              ? "處理中…"
+              : info.mine
+                ? `續訂 ${info.price} 幣`
+                : `⭐ 訂閱 ${info.price} 幣 / ${info.days} 天`}
           </button>
-          {info.mine && <span className="subscribe-status">已訂閱 · {fmt(info.mine.expiresAt)} 到期</span>}
+          {info.mine && (
+            <span className="subscribe-status">已訂閱 · {fmt(info.mine.expiresAt)} 到期</span>
+          )}
         </>
       )}
 

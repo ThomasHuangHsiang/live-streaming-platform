@@ -3,10 +3,10 @@ import { api } from "../api";
 import { socket } from "../socket";
 
 export default function AdOverlay({ streamId, onPlayingChange }) {
-  const [current, setCurrent] = useState(null);   // { ad, impressionId }
-  const [left, setLeft] = useState(0);            // 還剩幾秒
+  const [current, setCurrent] = useState(null); // { ad, impressionId }
+  const [left, setLeft] = useState(0); // seconds remaining
   const [muted, setMuted] = useState(false);
-  const playingRef = useRef(false);               // 正在播就不接新的，避免疊在一起
+  const playingRef = useRef(false); // ignore new ads while one is playing
   const videoRef = useRef(null);
 
   function play(data) {
@@ -17,14 +17,16 @@ export default function AdOverlay({ streamId, onPlayingChange }) {
     onPlayingChange?.(true);
   }
 
-  // 開場廣告 + 主播插播
+  // Pre-roll on entry, plus ad breaks triggered by the host
   useEffect(() => {
-    api("/ads/preroll", { method: "POST", body: { streamId } }).then(play).catch(() => {});
+    api("/ads/preroll", { method: "POST", body: { streamId } })
+      .then(play)
+      .catch(() => {});
     socket.on("ad:start", play);
     return () => socket.off("ad:start", play);
   }, [streamId]);
 
-  // 先試著有聲音播放；瀏覽器擋下來的話改成靜音播，並顯示「開啟聲音」按鈕
+  // Try to play with sound. If the browser blocks autoplay, play muted and offer an unmute button.
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
@@ -37,7 +39,7 @@ export default function AdOverlay({ streamId, onPlayingChange }) {
     });
   }, [current?.impressionId]);
 
-  // 每秒倒數；到 0 就回報看完、關掉遮罩
+  // Count down each second; at zero, report completion and close the overlay.
   useEffect(() => {
     if (!current) return;
     if (left <= 0) {
@@ -64,7 +66,9 @@ export default function AdOverlay({ streamId, onPlayingChange }) {
       <video ref={videoRef} className="ad-video" src={ad.videoUrl} playsInline />
       <span className="ad-tag">廣告</span>
       {muted && (
-        <button className="ad-unmute" onClick={unmute}>🔊 開啟廣告聲音</button>
+        <button className="ad-unmute" onClick={unmute}>
+          🔊 開啟廣告聲音
+        </button>
       )}
       <div className="ad-footer">
         <div>

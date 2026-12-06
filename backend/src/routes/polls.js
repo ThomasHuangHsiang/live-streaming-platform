@@ -8,11 +8,12 @@ import { toPollDTO, closePoll } from "../services/polls.js";
 
 const router = Router();
 
-// 觀眾投票
 router.post("/:id/vote", requireAuth, async (req, res) => {
-  const { optionIndex } = z.object({
-    optionIndex: z.number().int().min(0),
-  }).parse(req.body);
+  const { optionIndex } = z
+    .object({
+      optionIndex: z.number().int().min(0),
+    })
+    .parse(req.body);
 
   const poll = await prisma.poll.findUnique({
     where: { id: Number(req.params.id) },
@@ -45,7 +46,7 @@ router.post("/:id/vote", requireAuth, async (req, res) => {
   res.json(dto);
 });
 
-// 主播提早結束投票
+// Close a poll early (host only)
 router.post("/:id/close", requireAuth, async (req, res) => {
   const poll = await prisma.poll.findUnique({
     where: { id: Number(req.params.id) },

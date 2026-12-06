@@ -16,7 +16,7 @@ export default function PollCard({ streamId, isHost = false }) {
   const [closing, setClosing] = useState(false);
   const [error, setError] = useState("");
 
-  // 1. 一開始取得進行中的投票（可能拿到 null）
+  // Fetch the open poll, if any.
   useEffect(() => {
     if (!streamId) return;
     let cancelled = false;
@@ -35,7 +35,7 @@ export default function PollCard({ streamId, isHost = false }) {
     };
   }, [streamId, user?.id]);
 
-  // 2. 監聽 poll:started、poll:updated、poll:ended
+  // Live updates
   useEffect(() => {
     if (!streamId) return;
 
@@ -54,9 +54,7 @@ export default function PollCard({ streamId, isHost = false }) {
     const onEnded = (endedPoll) => {
       if (endedPoll.streamId === streamId) {
         setPoll((prev) =>
-          prev && prev.id === endedPoll.id
-            ? { ...endedPoll, myVote: prev.myVote }
-            : endedPoll
+          prev && prev.id === endedPoll.id ? { ...endedPoll, myVote: prev.myVote } : endedPoll,
         );
         setSecondsLeft(0);
       }
@@ -73,7 +71,7 @@ export default function PollCard({ streamId, isHost = false }) {
     };
   }, [streamId]);
 
-  // 3. 每秒計算一次 endsAt - 現在，顯示倒數秒數
+  // Countdown to endsAt
   useEffect(() => {
     if (!poll || poll.status !== "OPEN") {
       setSecondsLeft(0);
@@ -95,7 +93,6 @@ export default function PollCard({ streamId, isHost = false }) {
   const totalVotes = counts.reduce((sum, c) => sum + c, 0);
   const maxVotes = counts.length > 0 ? Math.max(...counts) : 0;
 
-  // 觀眾點擊選項投票
   async function handleVote(optionIndex) {
     if (isEnded || poll.myVote !== null || voting) return;
     if (!user) {
@@ -118,7 +115,6 @@ export default function PollCard({ streamId, isHost = false }) {
     }
   }
 
-  // 主播提早結束投票
   async function handleClosePoll() {
     if (closing) return;
     setClosing(true);

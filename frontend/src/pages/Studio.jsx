@@ -1,11 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
-import {
-  LiveKitRoom,
-  ControlBar,
-  RoomAudioRenderer,
-  TrackToggle,
-} from "@livekit/components-react";
+import { LiveKitRoom, ControlBar, RoomAudioRenderer, TrackToggle } from "@livekit/components-react";
 import { Track } from "livekit-client";
 import { api } from "../api";
 import { socket } from "../socket";
@@ -23,7 +18,7 @@ export default function Studio() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // 檢查是否為接受邀請進來的同台主播
+  // Present when the user arrives by accepting a co-stream invite
   const guestData = location.state?.guest || null;
 
   const [title, setTitle] = useState("");
@@ -32,12 +27,12 @@ export default function Studio() {
   const [ended, setEnded] = useState(false);
   const [error, setError] = useState("");
 
-  // 同台主播管理狀態（僅原主播使用）
+  // Co-stream management (host only)
   const [inviteUsername, setInviteUsername] = useState("");
   const [inviteMsg, setInviteMsg] = useState("");
   const [costreamers, setCostreamers] = useState(guestData?.stream?.costreamers || []);
 
-  // 4-20 發起投票表單狀態（僅原主播使用）
+  // Poll form (host only)
   const [pollQuestion, setPollQuestion] = useState("");
   const [pollOptions, setPollOptions] = useState(["", ""]);
   const [pollDuration, setPollDuration] = useState(60);
@@ -47,7 +42,7 @@ export default function Studio() {
   const isGuest = Boolean(guestData);
   const streamId = live?.stream?.id;
 
-  // 進到開播頁時，先問後端：我是不是已經在直播？
+  // Resume an ongoing stream, for example after a page reload.
   useEffect(() => {
     if (!user) return;
     if (guestData) {
@@ -73,7 +68,7 @@ export default function Studio() {
     };
   }, [user?.id, guestData]);
 
-  // 若使用者原本就在 /studio 頁面才按下接受邀請，同步更新連線資料
+  // Accepting an invite while already on /studio only changes location.state.
   useEffect(() => {
     if (guestData) {
       setLive(guestData);
@@ -83,7 +78,7 @@ export default function Studio() {
     }
   }, [guestData]);
 
-  // 監聽同台主播列表更新、打賞入帳與直播結束事件
+  // Co-streamer list changes, incoming donations and the end of the stream
   useEffect(() => {
     if (!streamId) return;
 
@@ -124,7 +119,7 @@ export default function Studio() {
     };
   }, [streamId, isGuest, navigate, setUser]);
 
-  // 直播中關閉分頁或重新整理時，跳出瀏覽器確認視窗
+  // Ask for confirmation before closing or reloading the tab while live.
   useEffect(() => {
     if (!live) return;
     const warn = (e) => e.preventDefault();
@@ -136,7 +131,6 @@ export default function Studio() {
   if (!user) return <Navigate to="/login" />;
   if (checking) return <div className="profile-loading">載入中…</div>;
 
-  // 原主播開播
   async function start() {
     setError("");
     try {
@@ -148,14 +142,13 @@ export default function Studio() {
     }
   }
 
-  // 原主播結束整場直播
   async function stop() {
     await api(`/streams/${live.stream.id}/end`, { method: "POST" }).catch(() => {});
     setLive(null);
     setEnded(true);
   }
 
-  // 同台主播離開房間（通知後端移除同台狀態並更新邀請紀錄）
+  // A co-streamer leaves the stage.
   async function leaveCostream() {
     if (streamId && user?.id) {
       await api(`/streams/${streamId}/costreamers/${user.id}`, {
@@ -165,7 +158,6 @@ export default function Studio() {
     navigate("/");
   }
 
-  // 發送同台邀請
   async function handleInvite(e) {
     e.preventDefault();
     if (!inviteUsername.trim()) return;
@@ -182,7 +174,6 @@ export default function Studio() {
     }
   }
 
-  // 移除同台主播
   async function handleRemoveCostreamer(targetUserId) {
     try {
       await api(`/streams/${streamId}/costreamers/${targetUserId}`, {
@@ -193,7 +184,7 @@ export default function Studio() {
     }
   }
 
-  // 4-20 新增／刪除／修改投票選項
+  // A poll has 2 to 4 options.
   function addPollOption() {
     if (pollOptions.length < 4) setPollOptions([...pollOptions, ""]);
   }
@@ -208,7 +199,6 @@ export default function Studio() {
     setPollOptions(pollOptions.map((opt, idx) => (idx === index ? value : opt)));
   }
 
-  // 4-20 送出建立投票
   async function handleCreatePoll(e) {
     e.preventDefault();
     const cleanQuestion = pollQuestion.trim();
@@ -239,7 +229,7 @@ export default function Studio() {
     }
   }
 
-  // 尚未開播介面（僅非受邀者會看到）
+  // Setup form before going live
   if (!live) {
     return (
       <div className="studio-container studio-setup-wrapper">
@@ -278,13 +268,12 @@ export default function Studio() {
     );
   }
 
-  // 開播中 / 同台直播中介面
+  // Live view for the host or a co-streamer
   const { stream, connection } = live;
   return (
     <div className="studio-container">
       <div className="watch-layout">
         <section>
-          {/* 直播頂部資訊與控制欄 */}
           <div className="studio-live-header">
             <h2 className="studio-live-title">
               <span className="live-dot"></span>
@@ -303,7 +292,6 @@ export default function Studio() {
             )}
           </div>
 
-          {/* LiveKit 主舞台區塊 */}
           <div className="stage-wrapper">
             <LiveKitRoom
               data-lk-theme="default"
@@ -321,15 +309,7 @@ export default function Studio() {
                 <DonationOverlay streamId={Number(stream.id)} />
                 <FloatingReactions streamId={Number(stream.id)} />
               </StageView>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "8px",
-                  flexWrap: "wrap",
-                }}
-              >
+              <div className="studio-controls">
                 <ControlBar
                   controls={{ camera: true, microphone: true, screenShare: false, leave: false }}
                 />
@@ -347,7 +327,6 @@ export default function Studio() {
 
           {error && <p className="error-message">{error}</p>}
 
-          {/* 原主播專屬：發起投票表單 */}
           {!isGuest && (
             <div className="costream-panel">
               <h3 className="costream-panel-title">📊 發起即時投票</h3>
@@ -388,11 +367,7 @@ export default function Studio() {
 
                 <div className="poll-create-footer">
                   {pollOptions.length < 4 && (
-                    <button
-                      type="button"
-                      className="btn-admin-secondary"
-                      onClick={addPollOption}
-                    >
+                    <button type="button" className="btn-admin-secondary" onClick={addPollOption}>
                       + 新增選項
                     </button>
                   )}
@@ -424,7 +399,6 @@ export default function Studio() {
             </div>
           )}
 
-          {/* 原主播專屬：邀請同台與同台名單管理面板 */}
           {!isGuest && (
             <div className="costream-panel">
               <h3 className="costream-panel-title">🤝 同台直播管理</h3>
@@ -466,12 +440,10 @@ export default function Studio() {
               </div>
             </div>
           )}
-          {/* 6-3 抽獎（原主播專屬） */}
           {!isGuest && <RafflePanel streamId={Number(stream.id)} />}
           {!isGuest && <AdBreakPanel streamId={Number(stream.id)} />}
         </section>
 
-        {/* 右側投票卡片與聊天室 */}
         <div className="studio-chat-animated">
           <PollCard streamId={Number(stream.id)} isHost={!isGuest} />
           <ChatBox streamId={Number(stream.id)} />

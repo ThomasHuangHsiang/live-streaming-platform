@@ -1,4 +1,4 @@
-# 本機開發用：只跑一個 MySQL
+# Local development: MySQL only (root / devroot on localhost:3306)
 services:
   mysql:
     image: mysql:8.4

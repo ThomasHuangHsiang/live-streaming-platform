@@ -4,6 +4,7 @@ import { useAuth } from "../auth/AuthContext";
 
 const COUNTRIES = ["TW", "HK", "MO", "CN", "JP", "KR", "MY", "SG", "US", "OTHER"];
 const regionName = new Intl.DisplayNames(["zh-TW"], { type: "region" });
+const THIS_YEAR = new Date().getFullYear();
 
 export default function Register() {
   const { register } = useAuth();
@@ -96,8 +97,8 @@ export default function Register() {
             <input
               type="number"
               placeholder="請使用西元年份"
-              min="1926"
-              max={new Date().getFullYear()}
+              min={THIS_YEAR - 100}
+              max={THIS_YEAR}
               value={form.birthYear}
               onChange={(e) => setForm({ ...form, birthYear: e.target.value })}
             />

@@ -6,8 +6,8 @@ export class ApiError extends Error {
   }
 }
 
-// 放在所有路由最後面，任何地方 throw 的錯誤都會跑到這裡
-export function errorHandler(err, req, res, next) {
+// Express error handler (must keep four parameters). Registered after all routes.
+export function errorHandler(err, req, res, _next) {
   if (err instanceof ApiError) {
     return res.status(err.status).json({ error: { code: err.code, message: err.message } });
   }

@@ -1,0 +1,21 @@
+# Copy this file to infra/livekit.yaml and fill in real values. Never commit infra/livekit.yaml.
+# Generate a key/secret pair with:
+#   docker run --rm livekit/livekit-server generate-keys
+
+port: 7880                  # signaling; Caddy forwards https://LK_DOMAIN here
+rtc:
+  tcp_port: 7881            # media fallback over TCP (open 7881/tcp in the firewall)
+  port_range_start: 50000   # media over UDP (open 50000-60000/udp in the firewall)
+  port_range_end: 60000
+  use_external_ip: true     # auto-detect the server's public IP
+
+keys:
+  YOUR_API_KEY: YOUR_API_SECRET   # one line, "key: secret"
+
+webhook:
+  api_key: YOUR_API_KEY           # the same key as above
+  urls:
+    - http://127.0.0.1:3000/api/livekit/webhook
+
+logging:
+  level: info

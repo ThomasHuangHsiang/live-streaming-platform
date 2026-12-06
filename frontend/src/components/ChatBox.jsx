@@ -44,7 +44,7 @@ export default function ChatBox({ streamId }) {
     };
   }, [streamId]);
 
-  // 有新訊息就捲動到最下面
+  // Keep the newest message in view.
   useEffect(() => {
     const el = listRef.current;
     if (el) el.scrollTop = el.scrollHeight;
@@ -64,16 +64,14 @@ export default function ChatBox({ streamId }) {
 
   return (
     <aside className="chat-container">
-      {/* 頂部 Header */}
       <div className="chat-header">
         <span>💬 即時聊天室</span>
         <div className="chat-viewers-badge">
-          <span className="live-dot" style={{ width: "8px", height: "8px" }}></span>
+          <span className="live-dot small"></span>
           <span>{viewers} 人在線上</span>
         </div>
       </div>
 
-      {/* 訊息列表區塊 */}
       <ul className="chat-message-list" ref={listRef}>
         {messages.map((m) => (
           <li key={m.id} className="chat-message-item">
@@ -86,10 +84,7 @@ export default function ChatBox({ streamId }) {
                 </span>
               );
             })}
-            <span
-              className="chat-user-name"
-              style={{ color: m.user.nameColor ?? undefined }}
-            >
+            <span className="chat-user-name" style={{ color: m.user.nameColor ?? undefined }}>
               {m.user.displayName}
             </span>
             <span className="chat-text">：{m.text}</span>
@@ -97,38 +92,19 @@ export default function ChatBox({ streamId }) {
         ))}
       </ul>
 
-      {/* 錯誤訊息提示 */}
       {error && (
-        <div style={{ padding: "0 12px" }}>
-          <p className="error-message" style={{ fontSize: "0.8rem", padding: "6px 10px" }}>
-            {error}
-          </p>
+        <div className="chat-error">
+          <p className="error-message">{error}</p>
         </div>
       )}
 
-      {/* 底部發送區塊 */}
       <div className="chat-footer">
-        {/* 浮動表情連擊列 */}
-        <div
-          className="reaction-bar"
-          style={{
-            display: "flex",
-            gap: "6px",
-            marginBottom: "8px",
-            justifyContent: "space-between",
-          }}
-        >
+        <div className="reaction-bar">
           {REACTION_EMOJIS.map((emoji) => (
             <button
               key={emoji}
               type="button"
-              className="btn-admin-secondary"
-              style={{
-                flex: 1,
-                padding: "4px 0",
-                fontSize: "1.1rem",
-                cursor: "pointer",
-              }}
+              className="btn-admin-secondary reaction-btn"
               onClick={() => sendReaction(emoji)}
               title={`發送 ${emoji}`}
             >
