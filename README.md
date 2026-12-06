@@ -2,7 +2,7 @@
 
 A self-hosted, low-latency live streaming platform where streamers broadcast from the browser, invite other streamers on stage, and interact with viewers through chat, tips, polls, raffles and more.
 
-Built by **Group 15** as the capstone project (總整) of the Department of Electronic and Computer Engineering, National Taiwan University of Science and Technology (NTUST), Fall 2026.
+Built by **Group 15** as the capstone project of the Department of Electronic and Computer Engineering, National Taiwan University of Science and Technology (NTUST), Fall 2026.
 
 > **Note:** Our demo server has been shut down. This repository is published so that anyone can run their own copy. Follow [Deploy to a server](#deploy-to-a-server) to put it online, or [Run locally](#run-locally-for-development) to develop on your own computer.
 >
